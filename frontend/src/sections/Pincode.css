@@ -1,0 +1,241 @@
+
+.pincode-page {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 24px;
+  box-sizing: border-box;
+  color: #17243a;
+}
+
+.pincode-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.pincode-header h2 {
+  margin: 0 0 7px;
+  font-size: 25px;
+  font-weight: 750;
+}
+
+.pincode-header p,
+.pincode-search-card > p {
+  margin: 0;
+  color: #718096;
+  font-size: 13px;
+}
+
+.pincode-icon {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: #eaf2ff;
+  font-size: 27px;
+}
+
+.pincode-search-card,
+.pincode-result-card,
+.pincode-info-card {
+  padding: 24px;
+  margin-bottom: 22px;
+  background: #ffffff;
+  border: 1px solid #e7edf5;
+  border-radius: 15px;
+  box-shadow: 0 4px 16px rgba(20, 45, 80, 0.045);
+}
+
+.pincode-search-card h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.pincode-search-form {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+  max-width: 700px;
+}
+
+.pincode-search-form input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid #dce4ef;
+  border-radius: 9px;
+  outline: none;
+  color: #25364d;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.pincode-search-form input:focus {
+  border-color: #3678d5;
+  box-shadow: 0 0 0 3px rgba(54, 120, 213, 0.1);
+}
+
+.pincode-search-form button {
+  min-width: 155px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 9px;
+  background: #1557a6;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pincode-search-form button:hover {
+  background: #104582;
+}
+
+.pincode-search-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pincode-error {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid #f2cccc;
+  border-radius: 9px;
+  background: #fff0f0;
+  color: #b42318;
+  font-size: 13px;
+}
+
+.pincode-result-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.pincode-result-heading span:first-child {
+  color: #718096;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1px;
+}
+
+.pincode-result-heading h3 {
+  margin: 6px 0 0;
+  color: #173b70;
+  font-size: 25px;
+}
+
+.pincode-found-badge {
+  padding: 7px 11px;
+  border-radius: 20px;
+  background: #e9f8ef;
+  color: #187443;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.pincode-office-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.pincode-office-card {
+  padding: 18px;
+  border: 1px solid #e7edf5;
+  border-radius: 12px;
+  background: #fbfcfe;
+}
+
+.pincode-office-card h4 {
+  margin: 0 0 13px;
+  color: #173b70;
+  font-size: 15px;
+}
+
+.pincode-detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid #edf1f6;
+  font-size: 12px;
+}
+
+.pincode-detail-row:last-child {
+  border-bottom: 0;
+}
+
+.pincode-detail-row span {
+  color: #718096;
+}
+
+.pincode-detail-row strong {
+  color: #34445c;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.pincode-no-result {
+  padding: 25px;
+  border-radius: 10px;
+  background: #f7f9fc;
+  color: #718096;
+  text-align: center;
+  font-size: 13px;
+}
+
+.pincode-info-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  background: #f7faff;
+}
+
+.pincode-info-card > span {
+  font-size: 21px;
+}
+
+.pincode-info-card strong {
+  color: #173b70;
+  font-size: 14px;
+}
+
+.pincode-info-card p {
+  margin: 6px 0 0;
+  color: #718096;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+  .pincode-page {
+    padding: 16px;
+  }
+
+  .pincode-office-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pincode-search-form {
+    flex-direction: column;
+  }
+
+  .pincode-search-form button {
+    min-height: 44px;
+  }
+
+  .pincode-search-card,
+  .pincode-result-card,
+  .pincode-info-card {
+    padding: 17px;
+  }
+}

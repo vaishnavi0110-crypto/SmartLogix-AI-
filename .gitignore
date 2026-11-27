@@ -1,0 +1,66 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Secrets
+.env
+.env.*
+!.env.example
+.eva
+
+# Node
+node_modules/
+**/node_modules/
+dist/
+build/
+.vite/
+
+# Databases
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+
+# Logs
+*.log
+
+# Uploads and generated files
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.idea/
+
+# Old support router backups - keep locally, exclude from GitHub
+backend/app/routers/support copy.py
+backend/app/routers/support copy 2.py
+backend/app/routers/support copy 3.py
+backend/app/routers/support copy 4.py
+backend/app/routers/support copy 5.py
+backend/app/routers/support_backup.py
+backend/app/routers/support_before_public_ai_fix.py
+
+# Local frontend backup
+frontend/src/App copy.jsx
+
+# Local AI test reports
+admin_ai_test_report.csv
+admin_ai_extended_test_report.csv
+
+# Local VS Code settings
+.vscode/
+# Local testing and demo scripts
+test_admin_ai.py
+test_admin_ai_extended.py
+update_demo_freight.py
+
+# Private internship project brief
+Da, stop pannitu namma VETRI IT SYS.txt
+# Encoding recovery backup
+backend/app/routers/support_mojibake_backup.py

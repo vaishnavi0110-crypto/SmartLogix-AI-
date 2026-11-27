@@ -1,0 +1,245 @@
+
+.pod-page {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 24px;
+  color: #17243a;
+  box-sizing: border-box;
+}
+
+.pod-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.pod-header h2 {
+  margin: 0 0 7px;
+  font-size: 25px;
+  font-weight: 750;
+}
+
+.pod-header p,
+.pod-description {
+  margin: 0;
+  color: #718096;
+  font-size: 14px;
+}
+
+.pod-header-icon {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  background: #eaf2ff;
+  border-radius: 15px;
+  font-size: 27px;
+}
+
+.pod-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.pod-stat-card,
+.pod-content-card {
+  background: #ffffff;
+  border: 1px solid #e7edf5;
+  border-radius: 15px;
+  box-shadow: 0 4px 16px rgba(20, 45, 80, 0.045);
+}
+
+.pod-stat-card {
+  min-height: 105px;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.pod-stat-card span {
+  color: #718096;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pod-stat-card h2 {
+  margin: 10px 0 0;
+  color: #173b70;
+  font-size: 28px;
+  font-weight: 750;
+}
+
+.pod-content-card {
+  padding: 24px;
+  margin-bottom: 22px;
+}
+
+.pod-content-card h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 750;
+  color: #17243a;
+}
+
+.pod-description {
+  margin-bottom: 22px;
+}
+
+.pod-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 19px;
+}
+
+.pod-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pod-field label {
+  font-size: 13px;
+  font-weight: 650;
+  color: #34445c;
+}
+
+.pod-field input,
+.pod-field select,
+.pod-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 13px;
+  border: 1px solid #dce4ef;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #25364d;
+  font: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.pod-field textarea {
+  resize: vertical;
+}
+
+.pod-field input:focus,
+.pod-field select:focus,
+.pod-field textarea:focus {
+  border-color: #3678d5;
+  box-shadow: 0 0 0 3px rgba(54, 120, 213, 0.1);
+}
+
+.pod-field small {
+  color: #8390a3;
+  font-size: 11px;
+}
+
+.pod-full-width {
+  grid-column: 1 / -1;
+}
+
+.pod-submit-btn {
+  margin-top: 22px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 9px;
+  background: #1557a6;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.pod-submit-btn:hover {
+  background: #104582;
+}
+
+.pod-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pod-success,
+.pod-error {
+  padding: 12px 14px;
+  margin: 15px 0;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.pod-success {
+  background: #e9f8ef;
+  color: #187443;
+  border: 1px solid #c9ecd6;
+}
+
+.pod-error {
+  background: #fff0f0;
+  color: #b42318;
+  border: 1px solid #f5cccc;
+}
+
+.pod-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 18px;
+}
+
+.pod-table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.pod-table th {
+  padding: 13px 14px;
+  background: #f4f7fb;
+  color: #53647c;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pod-table td {
+  padding: 14px;
+  border-bottom: 1px solid #edf1f6;
+  color: #34445c;
+  font-size: 13px;
+}
+
+.pod-empty {
+  text-align: center;
+  color: #8995a7 !important;
+  padding: 25px !important;
+}
+
+@media (max-width: 768px) {
+  .pod-page {
+    padding: 16px;
+  }
+
+  .pod-stats {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .pod-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pod-full-width {
+    grid-column: auto;
+  }
+
+  .pod-content-card {
+    padding: 17px;
+  }
+}

@@ -1,0 +1,672 @@
+
+.slx-ai-widget {
+  position: fixed;
+  right: 28px;
+  bottom: 26px;
+  z-index: 99999;
+  font-family: Arial, sans-serif;
+}
+
+/* Animated AI Orb */
+.slx-ai-orb {
+  width: 66px;
+  height: 66px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  isolation: isolate;
+}
+
+.slx-orb-core {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 35% 28%, #b9faff, #19a9ff 35%, #0752c7 72%, #031a55);
+  box-shadow:
+    0 0 12px #24caff,
+    0 0 28px #087bff,
+    inset 0 0 12px #d5ffff;
+  animation: slx-core-pulse 2s ease-in-out infinite;
+  z-index: 2;
+}
+
+.slx-orb-symbol {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.slx-orb-symbol span {
+  display: block;
+  width: 4px;
+  height: 13px;
+  border-radius: 5px;
+  background: white;
+  box-shadow: 0 0 7px white;
+  animation: slx-wave 1s ease-in-out infinite;
+}
+
+.slx-orb-symbol span:nth-child(2) {
+  height: 20px;
+  animation-delay: 0.2s;
+}
+
+.slx-orb-symbol span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+.slx-orb-ring {
+  position: absolute;
+  inset: 5px;
+  border: 2px solid transparent;
+  border-top-color: #80f5ff;
+  border-right-color: #168cff;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 5px #00bfff);
+  animation: slx-orbit 3s linear infinite;
+}
+
+.slx-orb-ring.ring-two {
+  inset: 0;
+  border-top-color: transparent;
+  border-bottom-color: #28baff;
+  border-left-color: #8afaff;
+  animation-direction: reverse;
+  animation-duration: 4s;
+}
+
+.slx-orb-glow {
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: #008cff;
+  filter: blur(22px);
+  opacity: 0.55;
+  z-index: -1;
+  animation: slx-glow 2s ease-in-out infinite;
+}
+
+.slx-ai-orb.small {
+  width: 43px;
+  height: 43px;
+}
+
+.slx-ai-orb.small .slx-orb-core {
+  width: 27px;
+  height: 27px;
+}
+
+.slx-ai-orb.small .slx-orb-symbol span {
+  width: 3px;
+  height: 9px;
+}
+
+.slx-ai-orb.small .slx-orb-symbol span:nth-child(2) {
+  height: 13px;
+}
+
+.slx-ai-orb.small .slx-orb-ring {
+  inset: 3px;
+}
+
+.slx-ai-orb.small .slx-orb-ring.ring-two {
+  inset: 0;
+}
+
+/* Animations */
+@keyframes slx-orbit {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes slx-core-pulse {
+  0%, 100% { transform: scale(0.94); }
+  50% { transform: scale(1.06); }
+}
+
+@keyframes slx-glow {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 0.8; transform: scale(1.15); }
+}
+
+@keyframes slx-wave {
+  0%, 100% { transform: scaleY(0.6); }
+  50% { transform: scaleY(1.2); }
+}
+
+/* Floating launcher */
+.slx-ai-launcher {
+  width: 76px;
+  height: 76px;
+  border: 1px solid #39caff;
+  border-radius: 50%;
+  background: radial-gradient(circle, #063b86, #03132f 75%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  box-shadow:
+    0 0 15px #008cff,
+    0 0 35px #006dce,
+    inset 0 0 15px #087bdb;
+  transition: transform 0.25s ease;
+}
+
+.slx-ai-launcher:hover {
+  transform: scale(1.08);
+}
+
+.slx-ai-launcher.active {
+  background: #0757a8;
+}
+
+.slx-ai-launcher .slx-ai-orb {
+  width: 68px;
+  height: 68px;
+}
+
+.slx-launcher-online {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  top: 4px;
+  right: 7px;
+  border-radius: 50%;
+  background: #25f5a5;
+  border: 2px solid #06234a;
+  box-shadow: 0 0 10px #25f5a5;
+}
+
+.slx-launcher-label {
+  position: absolute;
+  right: 86px;
+  background: #061d42;
+  color: white;
+  padding: 9px 15px;
+  border-radius: 22px;
+  border: 1px solid #218bff;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 0 15px #087bdb;
+}
+
+/* Chat window */
+.slx-ai-window {
+  position: absolute;
+  right: 0;
+  bottom: 94px;
+  width: 390px;
+  height: 570px;
+  max-height: calc(100vh - 140px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #f7faff;
+  border: 1px solid #168cff;
+  box-shadow: 0 12px 50px rgba(0, 35, 95, 0.35);
+  animation: slx-chat-open 0.3s ease;
+}
+
+@keyframes slx-chat-open {
+  from { opacity: 0; transform: translateY(15px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.slx-ai-header {
+  min-height: 76px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: white;
+  background: linear-gradient(115deg, #031638, #0755a8, #031638);
+  border-bottom: 1px solid #28aaff;
+}
+
+.slx-ai-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.slx-ai-heading h3 {
+  margin: 0 0 5px;
+  font-size: 16px;
+  letter-spacing: 0.4px;
+}
+
+.slx-ai-heading p {
+  margin: 0;
+  font-size: 11px;
+  color: #c6e9ff;
+}
+
+.slx-status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #31f5a5;
+  box-shadow: 0 0 7px #31f5a5;
+}
+
+.slx-ai-header-actions {
+  display: flex;
+  gap: 7px;
+}
+
+.slx-ai-header-actions button {
+  border: 0;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 7px;
+}
+
+.slx-ai-header-actions button:hover {
+  background: rgba(255,255,255,0.15);
+}
+
+/* Welcome */
+.slx-ai-welcome {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  background: linear-gradient(110deg, #e6f5ff, #ffffff);
+  border-bottom: 1px solid #d8eaff;
+}
+
+.slx-welcome-tag {
+  color: #0878d5;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.slx-ai-welcome h2 {
+  margin: 3px 0;
+  color: #08264d;
+  font-size: 17px;
+}
+
+.slx-ai-welcome p {
+  margin: 0;
+  color: #50647e;
+  font-size: 11px;
+}
+
+/* Messages */
+.slx-ai-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.slx-message-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.slx-message-row.user {
+  flex-direction: row-reverse;
+}
+
+.slx-message-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: #0877d8;
+  background: #e2f2ff;
+  overflow: hidden;
+}
+
+.slx-message-content {
+  max-width: 82%;
+}
+
+.slx-message-name {
+  color: #64748b;
+  font-size: 9px;
+  font-weight: 800;
+  margin: 2px 0 5px;
+}
+
+.slx-message-row.user .slx-message-name {
+  text-align: right;
+}
+
+.slx-message-bubble {
+  padding: 10px 12px;
+  border-radius: 5px 14px 14px 14px;
+  background: #e8f2ff;
+  color: #142c4b;
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.slx-message-row.user .slx-message-bubble {
+  color: white;
+  background: linear-gradient(120deg, #0878e5, #0753b4);
+  border-radius: 14px 5px 14px 14px;
+}
+
+.slx-message-bubble p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.slx-thinking {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.slx-thinking span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #0878d5;
+  animation: slx-thinking 0.8s infinite alternate;
+}
+
+.slx-thinking span:nth-child(2) { animation-delay: 0.2s; }
+.slx-thinking span:nth-child(3) { animation-delay: 0.4s; }
+
+.slx-thinking small {
+  color: #53677f;
+  margin-left: 5px;
+  font-size: 10px;
+}
+
+@keyframes slx-thinking {
+  to { opacity: 0.3; transform: translateY(-4px); }
+}
+
+/* Quick questions */
+.slx-quick-section {
+  padding: 10px 14px;
+  border-top: 1px solid #e1ebf7;
+  background: #f2f7ff;
+}
+
+.slx-quick-section > p {
+  margin: 0 0 8px;
+  color: #0874cb;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.slx-quick-questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 105px;
+  overflow-y: auto;
+}
+
+.slx-quick-questions button {
+  border: 1px solid #b6d5ff;
+  background: white;
+  color: #0754a5;
+  border-radius: 18px;
+  padding: 7px 10px;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.slx-quick-questions button:hover {
+  background: #e0f1ff;
+  border-color: #168cff;
+}
+
+.slx-quick-questions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Input */
+.slx-ai-input-area {
+  padding: 10px 13px;
+  background: white;
+  border-top: 1px solid #e1ebf7;
+}
+
+.slx-ai-input-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  border: 1px solid #c8dcf4;
+  border-radius: 28px;
+  background: #f8fbff;
+}
+
+.slx-input-sparkle {
+  color: #168cff;
+  flex-shrink: 0;
+}
+
+.slx-ai-input-box input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #142c4b;
+  font-size: 12px;
+}
+
+.slx-ai-input-box button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #078cff, #064db2);
+  color: white;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.slx-ai-input-box button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.slx-ai-footer {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #24446d;
+  background: #e8f2ff;
+  font-size: 10px;
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .slx-ai-widget {
+    right: 14px;
+    bottom: 16px;
+  }
+
+  .slx-ai-launcher {
+    width: 66px;
+    height: 66px;
+  }
+
+  .slx-ai-window {
+    position: fixed;
+    right: 10px;
+    bottom: 92px;
+    width: calc(100vw - 20px);
+    height: min(570px, calc(100vh - 120px));
+    max-height: none;
+  }
+
+  .slx-launcher-label {
+    right: 74px;
+  }
+}
+
+/* Respect reduced-motion accessibility setting */
+@media (prefers-reduced-motion: reduce) {
+  .slx-ai-orb *,
+  .slx-ai-orb,
+  .slx-ai-window,
+  .slx-thinking span {
+    animation: none !important;
+  }
+}
+
+/* More visible floating AI animation */
+
+.slx-ai-launcher .slx-ai-orb {
+  animation: slx-ai-float 2.2s ease-in-out infinite;
+}
+
+.slx-ai-launcher {
+  animation: slx-launcher-breathe 2.5s ease-in-out infinite;
+}
+
+.slx-ai-orb .ring-one {
+  animation: slx-orbit 1.8s linear infinite;
+}
+
+.slx-ai-orb .ring-two {
+  animation: slx-orbit 2.5s linear infinite reverse;
+}
+
+.slx-ai-orb .slx-orb-core {
+  animation: slx-core-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes slx-ai-float {
+  0%, 100% {
+    transform: translateY(0) rotate(-5deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(5deg);
+  }
+}
+
+@keyframes slx-launcher-breathe {
+  0%, 100% {
+    box-shadow: 0 0 15px #008cff, 0 0 30px #006dce;
+  }
+  50% {
+    box-shadow: 0 0 25px #00c8ff, 0 0 48px #087bff;
+  }
+}
+
+/* Customer quote clickable options */
+.slx-quote-options {
+  padding: 10px 13px;
+  background: #f2f7ff;
+  border-top: 1px solid #d8eaff;
+}
+
+.slx-quote-options-title {
+  margin: 0 0 9px;
+  color: #0754a5;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.slx-quote-options-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 115px;
+  overflow-y: auto;
+}
+
+.slx-quote-option {
+  padding: 9px 14px;
+  border: 1px solid #9bc8f5;
+  border-radius: 20px;
+  background: white;
+  color: #0754a5;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.slx-quote-option:hover:not(:disabled) {
+  color: white;
+  background: linear-gradient(120deg, #0878e5, #0753b4);
+  border-color: #0878e5;
+}
+
+.slx-quote-option:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Customer quote clickable options */
+.slx-quote-options {
+  padding: 10px 13px;
+  background: #f2f7ff;
+  border-top: 1px solid #d8eaff;
+}
+
+.slx-quote-options-title {
+  margin: 0 0 9px;
+  color: #0754a5;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.slx-quote-options-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 115px;
+  overflow-y: auto;
+}
+
+.slx-quote-option {
+  padding: 9px 14px;
+  border: 1px solid #9bc8f5;
+  border-radius: 20px;
+  background: white;
+  color: #0754a5;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.slx-quote-option:hover:not(:disabled) {
+  color: white;
+  background: linear-gradient(120deg, #0878e5, #0753b4);
+  border-color: #0878e5;
+}
+
+.slx-quote-option:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
