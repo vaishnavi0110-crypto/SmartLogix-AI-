@@ -1,6 +1,6 @@
 ﻿
 /* =====================================================
-   SMARTLOGIX â€” GLOBAL STYLES
+   SMARTLOGIX - GLOBAL STYLES
    Light Corporate Green Theme
    Animated Shipping Background Preserved
 ===================================================== */
@@ -55,7 +55,7 @@ body {
 }
 
 /* =====================================================
-   ANIMATED SHIPPING BACKGROUND â€” FIRST LAYER
+   ANIMATED SHIPPING BACKGROUND - FIRST LAYER
 ===================================================== */
 
 body::before {
@@ -92,7 +92,7 @@ body::before {
 }
 
 /* =====================================================
-   ANIMATED SHIPPING BACKGROUND â€” SECOND LAYER
+   ANIMATED SHIPPING BACKGROUND - SECOND LAYER
 ===================================================== */
 
 body::after {

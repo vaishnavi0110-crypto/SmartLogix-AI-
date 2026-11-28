@@ -64,6 +64,10 @@ def get_automation_alerts(db: Session):
 
     # 3. Invoice payment reminders
     invoices = db.query(Invoice).all()
+    orders_by_id = {
+    order.order_id: order
+    for order in orders
+}
 
     for invoice in invoices:
         payments = db.query(Payment).filter(
@@ -85,6 +89,12 @@ def get_automation_alerts(db: Session):
         if outstanding <= 0:
             continue
 
+        related_order = orders_by_id.get(invoice.order_id)
+        customer_name = (
+            related_order.customer_name
+            if related_order else "Unknown Customer"
+        )
+
         due_date = invoice.due_date
         overdue = due_date < today if due_date else False
 
@@ -93,6 +103,7 @@ def get_automation_alerts(db: Session):
             "priority": "High" if overdue else "Medium",
             "invoice_number": invoice.invoice_number,
             "order_id": invoice.order_id,
+           "customer": customer_name,
             "message": (
                 f"Invoice {invoice.invoice_number} has outstanding "
                 f"amount ₹{outstanding:.2f}. "

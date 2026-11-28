@@ -471,7 +471,7 @@ export default function RateSearch() {
                 <small>ESTIMATED FREIGHT PRICE</small>
 
                 <h2>
-                  â‚¹{Number(rate.freight_price).toLocaleString("en-IN")}
+                  ₹{Number(rate.freight_price).toLocaleString("en-IN")}
                 </h2>
               </div>
 

@@ -1,6 +1,6 @@
 ﻿
 /* =========================================================
-   SMARTLOGIX â€” COMPLETE APP DESIGN SYSTEM
+   SMARTLOGIX - COMPLETE APP DESIGN SYSTEM
    Corporate Green | White | Light Neutral
    Consolidated stylesheet
 ========================================================= */
@@ -1999,7 +1999,7 @@ select:focus, input:focus, textarea:focus { outline-color: var(--green); }
   to { transform: rotate(360deg); }
 }
 
-/* FOOTER â€” CLEAN FIVE-COLUMN ALIGNMENT */
+/* FOOTER - CLEAN FIVE-COLUMN ALIGNMENT */
 
 .smart-footer {
   width: 100%;
@@ -2151,7 +2151,7 @@ select:focus, input:focus, textarea:focus { outline-color: var(--green); }
   padding: 15px;
 }
 
-/* RESPONSIVE â€” TABLETS */
+/* RESPONSIVE - TABLETS */
 
 @media (max-width: 1200px) {
   .quick-access-list {
@@ -2193,7 +2193,7 @@ select:focus, input:focus, textarea:focus { outline-color: var(--green); }
   .analytics-status-layout { grid-template-columns: 1fr; }
 }
 
-/* RESPONSIVE â€” MOBILE */
+/* RESPONSIVE - MOBILE */
 
 @media (max-width: 768px) {
   .app-shell { display: block; }
@@ -4822,7 +4822,7 @@ body,
 }
 
 /* ==========================================
-   SMARTLOGIX CRM â€” CUSTOMER MODALS
+   SMARTLOGIX CRM - CUSTOMER MODALS
    Corporate Green + White Theme
 ========================================== */
 
@@ -7788,6 +7788,36 @@ table td,
   .entry-success-row {
     font-size: 10px;
   }
+}
+
+/* FINANCE INVOICE TABLE - CLEAR TEXT FIX */
+
+.finance-invoice-table {
+  background: #ffffff !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+.finance-invoice-table table {
+  background: #ffffff !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+.finance-invoice-table th,
+.finance-invoice-table td {
+  color: #1e293b !important;
+  background: #ffffff !important;
+  opacity: 1 !important;
+  filter: none !important;
+  text-shadow: none !important;
+  font-weight: 600 !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+.finance-invoice-table th {
+  color: #111827 !important;
+  font-weight: 700 !important;
 }
 
 

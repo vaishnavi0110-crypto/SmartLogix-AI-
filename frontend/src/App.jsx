@@ -106,7 +106,7 @@ const CHART_COLORS = [
 ];
 
 const formatINR = (value) =>
-  `â‚¹${Number(value || 0).toLocaleString("en-IN", {
+  `₹${Number(value || 0).toLocaleString("en-IN", {
     maximumFractionDigits: 0,
   })}`;
 
@@ -225,7 +225,7 @@ function App() {
 
   const [crmClients, setCrmClients] = useState([]);
   const [crmBookings, setCrmBookings] = useState([]);
-  const [selectedCustomer, setSelectedCustomer] = useState(null);
+  const [selectedCustomer, setSelectedCustomer] = useState(null)
   const [clientModal, setCustomerModal] = useState("");
   const [clientName, setCustomerName] = useState("");
   const [clientEmail, setCustomerEmail] = useState("");
@@ -356,7 +356,7 @@ else {
           setInvoices([]);
         }
 
-        if (role === "accounts") {
+        if (role === "accounts" || role === "admin") {
           try {
             const billData = await getEwayBills();
             setEwayBills(
@@ -890,7 +890,7 @@ const routeGroups = orders.reduce((routes, order) => {
 
   if (!routes[key]) {
     routes[key] = {
-      route: `${origin} â†’ ${destination}`,
+      route: `${origin} → ${destination}`,
       revenue: 0,
       shipments: 0,
     };
@@ -985,7 +985,7 @@ const clientRevenue = clientData
       boxShadow: "0 4px 15px rgba(22, 101, 52, 0.12)",
     }}
   >
-    âœ“ {loginSuccessMessage}
+    ✓“ {loginSuccessMessage}
   </div>
 )}
         <div className="smart-loading-spinner"></div>
@@ -1725,6 +1725,59 @@ onClick={() => {
         {active === "Pincode" && ["admin", "operations", "crm"].includes(userRole) && <Pincode />}
         {active === "POD" && ["admin", "operations", "crm"].includes(userRole) && <POD />}
         {active === "Reports" && ["admin", "crm", "accounts"].includes(userRole) && <Reports />}
+
+
+{/* ACCOUNTS DASHBOARD */}
+{active === "Accounts Dashboard" && userRole === "accounts" && (
+  <>
+    <section className="kpi-grid">
+      <KPI
+        title="Total Invoices"
+        value={financeSummary?.total_invoices ?? 0}
+        icon={<FileText />}
+        color="blue"
+        note="Invoices generated"
+      />
+
+      <KPI
+        title="Invoice Amount"
+        value={formatINR(financeSummary?.invoice_amount)}
+        icon={<CreditCard />}
+        color="green"
+        note="Total invoiced amount"
+      />
+
+      <KPI
+        title="Total Paid"
+        value={formatINR(financeSummary?.total_paid)}
+        icon={<CreditCard />}
+        color="green"
+        note={`${financeSummary?.paid_invoices ?? 0} fully paid`}
+      />
+
+      <KPI
+        title="Outstanding"
+        value={formatINR(financeSummary?.total_outstanding)}
+        icon={<ClipboardList />}
+        color="orange"
+        note="Payment pending"
+      />
+    </section>
+
+    <section className="panel orders-panel">
+      <div className="panel-heading">
+        <div>
+          <span className="eyebrow">FINANCIAL OVERVIEW</span>
+          <h3>Accounts Management</h3>
+          <p>Monitor invoices and payment records.</p>
+        </div>
+      </div>
+
+      <FinanceInvoiceTable invoices={invoices} />
+    </section>
+  </>
+)}
+
         
 {active === "Invoice & Payment" && ["admin", "accounts"].includes(userRole) && (
   <>
@@ -1981,7 +2034,7 @@ onClick={() => {
                                 ? new Date(
                                     client.last_booking_date
                                   ).toLocaleDateString("en-IN")
-                                : "â€”"}
+                                : "-"}
                             </strong>
                           </p>
                         </div>
@@ -2043,7 +2096,7 @@ onClick={() => {
                             >
                               <strong>{shipment.order_id}</strong>
                               <p>
-                                {shipment.origin} â†’ {shipment.destination}
+                                {shipment.origin} → {shipment.destination}
                               </p>
                               <p>
                                 Freight: {formatINR(shipment.freight_price)}
@@ -2567,7 +2620,7 @@ onClick={() => {
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-          gap: "14px",
+          gap: "12px",
         }}
       >
         {Object.entries(selectedOrder).map(([key, value]) => (
@@ -2593,7 +2646,7 @@ onClick={() => {
 
             <strong style={{ color: "#1e293b" }}>
               {value === null || value === undefined || value === ""
-                ? "â€”"
+                ? "-"
                 : typeof value === "object"
                 ? JSON.stringify(value)
                 : String(value)}
@@ -2760,24 +2813,24 @@ function OrderTable({ orders, onSelect }) {
   title="Click to view booking details"
 >
               <td className="order-id">
-                {order.order_id || "â€”"}
+                {order.order_id || "-"}
               </td>
 
               <td>
-                {order.customer_name || order.client_name || "â€”"}
+                {order.customer_name || order.client_name || "-"}
               </td>
 
               <td>
-                {order.origin || "â€”"} â†’ {order.destination || "â€”"}
+                {order.origin || "-"} → {order.destination || "-"}
               </td>
 
-              <td>{order.container_type || "â€”"}</td>
+              <td>{order.container_type || "-"}</td>
 
               <td>{formatINR(order.freight_price)}</td>
 
               <td>
                 <span className="status-pill">
-                  {order.shipment_status || "â€”"}
+                  {order.shipment_status || "-"}
                 </span>
               </td>
             </tr>
@@ -2892,39 +2945,39 @@ function EwayBillTable({ bills, orders = [] }) {
                 );
 
                 const status =
-                  bill.eway_bill_status || bill.status || "â€”";
+                  bill.eway_bill_status || bill.status || "-";
 
                 return (
                   <tr key={bookingId || bill.id || index}>
                     <td className="order-id">
-                      {bookingId || "â€”"}
+                      {bookingId || "-"}
                     </td>
 
                     <td>
                       {bill.client_name ||
                         booking?.customer_name ||
                         booking?.client_name ||
-                        "â€”"}
+                        "-"}
                     </td>
 
                     <td>
                       {booking
-                        ? `${booking.origin || "â€”"} â†’ ${booking.destination || "â€”"}`
-                        : "â€”"}
+                        ? `${booking.origin || "-"} → ${booking.destination || "-"}`
+                        : "-"}
                     </td>
 
                     <td>
-                      {booking?.container_type || "â€”"}
+                      {booking?.container_type || "-"}
                     </td>
 
                     <td>
                       {booking
                         ? formatINR(booking.freight_price)
-                        : "â€”"}
+                        : "-"}
                     </td>
 
                     <td>
-                      {bill.eway_bill_number || "â€”"}
+                      {bill.eway_bill_number || "-"}
                     </td>
 
                     <td>
@@ -2938,7 +2991,7 @@ function EwayBillTable({ bills, orders = [] }) {
                         ? new Date(
                             bill.eway_bill_generated_at
                           ).toLocaleDateString("en-IN")
-                        : "â€”"}
+                        : "-"}
                     </td>
                   </tr>
                 );
@@ -2970,7 +3023,7 @@ function ShipmentManagementTable({
 
   const displayValue = (value) =>
     value === null || value === undefined || value === ""
-      ? "â€”"
+      ? "-"
       : value;
 
   return (
@@ -2999,6 +3052,7 @@ function ShipmentManagementTable({
           </tr>
         </thead>
 
+
         <tbody>
           {orders.map((order) => (
             <tr key={order.order_id}>
@@ -3017,7 +3071,7 @@ function ShipmentManagementTable({
                 order.actual_weight !== undefined &&
                 order.actual_weight !== ""
                   ? `${order.actual_weight} kg`
-                  : "â€”"}
+                  : "—"}
               </td>
               <td>{displayValue(order.material_type)}</td>
               <td>
@@ -3083,32 +3137,63 @@ function ShipmentManagementTable({
 
 function FinanceInvoiceTable({ invoices = [] }) {
   return (
-    <div style={{ marginTop: "22px" }}>
+    <div className="finance-invoice-table" style={{ marginTop: "22px", width: "100%", maxWidth: "100%" }}>
       <div className="panel-heading">
         <div>
           <span className="eyebrow">FINANCE RECORDS</span>
           <h3>Invoice Records</h3>
         </div>
-        <span className="chart-label">{invoices.length} Records</span>
+
+        <span className="chart-label">
+          {invoices.length} Records
+        </span>
       </div>
 
       {invoices.length === 0 ? (
         <p className="empty-state">No invoice records found.</p>
       ) : (
-        <div style={{ width: "100%", overflowX: "auto" }}>
-          <table style={{ width: "100%", minWidth: "760px", borderCollapse: "collapse" }}>
+        <div
+          style={{
+            width: "100%",
+            maxWidth: "100%",
+            overflowX: "auto",
+            overflowY: "hidden",
+            WebkitOverflowScrolling: "touch",
+          }}
+        >
+          <table
+            style={{
+              width: "100%",
+              minWidth: "1250px",
+              borderCollapse: "collapse",
+              tableLayout: "auto",
+              backgroundColor: "#ffffff",
+              color: "#1e293b",
+            }}
+          >
             <thead>
               <tr>
-                {["Invoice Number", "Booking ID", "Invoice Date", "Due Date", "Amount", "Paid", "Outstanding", "Status"].map((heading) => (
+                {[
+                  "Invoice Number",
+                  "Booking ID",
+                  "Invoice Date",
+                  "Due Date",
+                  "Amount",
+                  "Paid",
+                  "Outstanding",
+                  "Status",
+                ].map((heading) => (
                   <th
                     key={heading}
                     style={{
-                      padding: "13px 12px",
+                      padding: "14px 16px",
                       textAlign: "left",
                       whiteSpace: "nowrap",
                       borderBottom: "1px solid #e5eaf1",
-                      color: "#64748b",
-                      fontSize: "12px",
+                      color: "#111827",
+                      fontSize: "14px",
+                      fontWeight: "700",
+                      backgroundColor: "#ffffff",
                     }}
                   >
                     {heading}
@@ -3116,32 +3201,122 @@ function FinanceInvoiceTable({ invoices = [] }) {
                 ))}
               </tr>
             </thead>
+
             <tbody>
               {invoices.map((invoice) => (
                 <tr key={invoice.id || invoice.invoice_number}>
-                  <td style={{ padding: "13px 12px", whiteSpace: "nowrap", borderBottom: "1px solid #edf1f5" }}>
-                    <strong>{invoice.invoice_number || "â€”"}</strong>
+                  <td
+                    style={{
+                      padding: "14px 16px",
+                      whiteSpace: "nowrap",
+                      borderBottom: "1px solid #edf1f5",
+                      backgroundColor: "#ffffff",
+                      color: "#1e293b",
+                      fontSize: "14px",
+                      fontWeight: "600",
+                    }}
+                  >
+                    <strong>{invoice.invoice_number || "—"}</strong>
                   </td>
-                  <td style={{ padding: "13px 12px", whiteSpace: "nowrap", borderBottom: "1px solid #edf1f5" }}>
-                    {invoice.order_id || "â€”"}
+
+                  <td
+                    style={{
+                      padding: "14px 16px",
+                      whiteSpace: "nowrap",
+                      borderBottom: "1px solid #edf1f5",
+                      backgroundColor: "#ffffff",
+                      color: "#1e293b",
+                      fontSize: "14px",
+                      fontWeight: "600",
+                    }}
+                  >
+                    {invoice.order_id || "—"}
                   </td>
-                  <td style={{ padding: "13px 12px", whiteSpace: "nowrap", borderBottom: "1px solid #edf1f5" }}>
-                    {invoice.invoice_date || "â€”"}
+
+                  <td
+                    style={{
+                      padding: "14px 16px",
+                      whiteSpace: "nowrap",
+                      borderBottom: "1px solid #edf1f5",
+                      backgroundColor: "#ffffff",
+                      color: "#1e293b",
+                      fontSize: "14px",
+                      fontWeight: "600",
+                    }}
+                  >
+                    {invoice.invoice_date || "—"}
                   </td>
-                  <td style={{ padding: "13px 12px", whiteSpace: "nowrap", borderBottom: "1px solid #edf1f5" }}>
-                    {invoice.due_date || "â€”"}
+
+                  <td
+                    style={{
+                      padding: "14px 16px",
+                      whiteSpace: "nowrap",
+                      borderBottom: "1px solid #edf1f5",
+                      backgroundColor: "#ffffff",
+                      color: "#1e293b",
+                      fontSize: "14px",
+                      fontWeight: "600",
+                    }}
+                  >
+                    {invoice.due_date || "—"}
                   </td>
-                  <td style={{ padding: "13px 12px", whiteSpace: "nowrap", borderBottom: "1px solid #edf1f5" }}>
+
+                  <td
+                    style={{
+                      padding: "14px 16px",
+                      whiteSpace: "nowrap",
+                      borderBottom: "1px solid #edf1f5",
+                      backgroundColor: "#ffffff",
+                      color: "#1e293b",
+                      fontSize: "14px",
+                      fontWeight: "600",
+                    }}
+                  >
                     {formatINR(invoice.total_amount)}
                   </td>
-                  <td style={{ padding: "13px 12px", whiteSpace: "nowrap", borderBottom: "1px solid #edf1f5" }}>
+
+                  <td
+                    style={{
+                      padding: "14px 16px",
+                      whiteSpace: "nowrap",
+                      borderBottom: "1px solid #edf1f5",
+                      backgroundColor: "#ffffff",
+                      color: "#1e293b",
+                      fontSize: "14px",
+                      fontWeight: "600",
+                    }}
+                  >
                     {formatINR(invoice.paid_amount)}
                   </td>
-                  <td style={{ padding: "13px 12px", whiteSpace: "nowrap", borderBottom: "1px solid #edf1f5" }}>
+
+                  <td
+                    style={{
+                      padding: "14px 16px",
+                      whiteSpace: "nowrap",
+                      borderBottom: "1px solid #edf1f5",
+                      backgroundColor: "#ffffff",
+                      color: "#1e293b",
+                      fontSize: "14px",
+                      fontWeight: "600",
+                    }}
+                  >
                     {formatINR(invoice.outstanding_amount)}
                   </td>
-                  <td style={{ padding: "13px 12px", whiteSpace: "nowrap", borderBottom: "1px solid #edf1f5" }}>
-                    <span className="status-pill">{invoice.payment_status || "Pending"}</span>
+
+                  <td
+                    style={{
+                      padding: "14px 16px",
+                      whiteSpace: "nowrap",
+                      borderBottom: "1px solid #edf1f5",
+                      backgroundColor: "#ffffff",
+                      color: "#1e293b",
+                      fontSize: "14px",
+                      fontWeight: "600",
+                    }}
+                  >
+                    <span className="status-pill">
+                      {invoice.payment_status || "Pending"}
+                    </span>
                   </td>
                 </tr>
               ))}
@@ -3154,5 +3329,3 @@ function FinanceInvoiceTable({ invoices = [] }) {
 }
 
 export default App;
-
-

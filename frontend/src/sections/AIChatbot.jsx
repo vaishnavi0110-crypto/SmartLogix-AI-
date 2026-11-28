@@ -4,7 +4,7 @@ import ladyAssistant from "../assets/lady-assistant.png";
 import { getAccessToken } from "../api";
 import "./AIChatbot.css";
 
-const API_URL = "http://127.0.0.1:8000/api";
+const API_URL = "http://127.0.0.1:8002/api";
 
 const quickQuestions = [
   "How many total shipment orders?",

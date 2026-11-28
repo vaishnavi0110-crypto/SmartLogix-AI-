@@ -51,7 +51,7 @@ const formatINR = (value) =>
 
 const displayValue = (value) => {
   if (value === null || value === undefined || value === "") {
-    return "â€”";
+    return "-";
   }
   return value;
 };
@@ -663,7 +663,7 @@ export default function NewEntry() {
                 SMARTLOGIX Â· BOOKING MANAGEMENT
               </span>
 
-              <div className="entry-success-icon">âœ“</div>
+              <div className="entry-success-icon">✓“</div>
 
               <h2>Booking Confirmed!</h2>
               <p>{message}</p>
@@ -694,7 +694,7 @@ export default function NewEntry() {
                 setCalculatedFreight(null);
               }}
             >
-              Continue <span>â†’</span>
+              Continue <span>→</span>
             </button>
 
             <p className="entry-success-footer">
@@ -1031,7 +1031,7 @@ export default function NewEntry() {
 
             <div style={fieldStyle}>
               <label style={labelStyle}>
-                Invoice Value (â‚¹) *
+                Invoice Value (₹) *
               </label>
 
               <input
@@ -1081,8 +1081,8 @@ export default function NewEntry() {
                   }}
                 >
                   {ewayBillRequired
-                    ? "âš  E-Way Bill Required"
-                    : "âœ“ E-Way Bill Not Required"}
+                    ? "⚠  E-Way Bill Required"
+                    : "✓“ E-Way Bill Not Required"}
                 </strong>
 
                 <p
@@ -1095,8 +1095,8 @@ export default function NewEntry() {
                   }}
                 >
                   {ewayBillRequired
-                    ? "Invoice value is above â‚¹50,000 under this project's configured rule."
-                    : "Invoice value is â‚¹50,000 or below under this project's configured rule."}
+                    ? "Invoice value is above ₹50,000 under this project's configured rule."
+                    : "Invoice value is ₹50,000 or below under this project's configured rule."}
                 </p>
               </div>
             )}

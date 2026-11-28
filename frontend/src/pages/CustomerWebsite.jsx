@@ -352,7 +352,7 @@ export default function CustomerWebsite({ onLogin }) {
                     {trackingFields.map(([label, value]) => (
                       <div key={label}>
                         <span>{label}</span>
-                        <strong>{value ?? "â€”"}</strong>
+                        <strong>{value ?? "-"}</strong>
                       </div>
                     ))}
                   </div>

@@ -461,12 +461,12 @@ export default function NewBooking() {
                   )}
                 </div>
 
-                <h3>{rate.origin} â†’ {rate.destination}</h3>
+                <h3>{rate.origin} → {rate.destination}</h3>
 
                 <div className="booking-rate-price">
                   <small>FREIGHT PRICE</small>
                   <h2>
-                    â‚¹{Number(rate.freight_price).toLocaleString("en-IN")}
+                    ₹{Number(rate.freight_price).toLocaleString("en-IN")}
                   </h2>
                 </div>
 
@@ -514,7 +514,7 @@ export default function NewBooking() {
           <div className="booking-summary-grid">
             <div><small>Customer</small><strong>{form.customer_name}</strong></div>
             <div><small>Email Address</small><strong>{form.customer_email}</strong></div>
-            <div><small>Shipping Route</small><strong>{form.origin} â†’ {form.destination}</strong></div>
+            <div><small>Shipping Route</small><strong>{form.origin} → {form.destination}</strong></div>
             <div><small>Container</small><strong>{selectedRate.container_type}</strong></div>
             <div><small>Shipping Type</small><strong>{selectedRate.shipping_type}</strong></div>
             <div><small>Estimated Transit</small><strong>{selectedRate.transit_days} days</strong></div>
@@ -527,7 +527,7 @@ export default function NewBooking() {
             <div>
               <small>SELECTED FREIGHT PRICE</small>
               <strong>
-                â‚¹{Number(selectedRate.freight_price).toLocaleString("en-IN")}
+                ₹{Number(selectedRate.freight_price).toLocaleString("en-IN")}
               </strong>
             </div>
           </div>
@@ -562,8 +562,8 @@ export default function NewBooking() {
           <div className="booking-success-details">
             <div><small>Order ID</small><strong>{createdOrder.order_id}</strong></div>
             <div><small>Customer</small><strong>{createdOrder.customer_name}</strong></div>
-            <div><small>Route</small><strong>{createdOrder.origin} â†’ {createdOrder.destination}</strong></div>
-            <div><small>Freight Price</small><strong>â‚¹{Number(createdOrder.freight_price).toLocaleString("en-IN")}</strong></div>
+            <div><small>Route</small><strong>{createdOrder.origin} → {createdOrder.destination}</strong></div>
+            <div><small>Freight Price</small><strong>₹{Number(createdOrder.freight_price).toLocaleString("en-IN")}</strong></div>
             <div><small>Shipment Status</small><strong>{createdOrder.shipment_status}</strong></div>
             <div><small>Expected Delivery</small><strong>{createdOrder.expected_delivery}</strong></div>
           </div>

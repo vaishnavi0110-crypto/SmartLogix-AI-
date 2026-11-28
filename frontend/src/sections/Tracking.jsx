@@ -169,7 +169,7 @@ export default function Tracking() {
               <div>
                 <small>Shipping Route</small>
                 <strong>
-                  {order.origin} â†’ {order.destination}
+                  {order.origin} → {order.destination}
                 </strong>
               </div>
             </div>

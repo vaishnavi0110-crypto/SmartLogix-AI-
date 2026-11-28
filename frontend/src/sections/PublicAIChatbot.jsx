@@ -11,7 +11,7 @@ import {
 
 import "./PublicAIChatbot.css";
 
-const API_URL = "http://127.0.0.1:8000/api";
+const API_URL = "http://127.0.0.1:8002/api";              
 
 const QUICK_QUESTIONS = [
   "What shipping services do you provide?",

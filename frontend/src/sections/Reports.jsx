@@ -315,7 +315,7 @@ export default function Reports() {
           onClick={handleDownload}
           disabled={loading || filteredOrders.length === 0}
         >
-          â†“ Export Filtered CSV
+          ↓ Export Filtered CSV
         </button>
       </div>
 
@@ -506,7 +506,7 @@ export default function Reports() {
                         </td>
                         <td>{formatDate(getDate(order))}</td>
                         <td>
-                          â‚¹{getFreight(order).toLocaleString("en-IN")}
+                          ₹{getFreight(order).toLocaleString("en-IN")}
                         </td>
                         <td>
                           <span
@@ -599,7 +599,7 @@ export default function Reports() {
               onClick={loadReports}
               disabled={loading}
             >
-              â†» Refresh Report Data
+              ↻ Refresh Report Data
             </button>
           </div>
         </>

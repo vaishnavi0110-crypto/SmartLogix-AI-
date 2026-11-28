@@ -138,13 +138,7 @@ def get_optional_user(
             raise HTTPException(
                 status_code=401,
                 detail="User account is inactive or unavailable",
-            )
-
-        if payload.get("pwd") != user.hashed_password:
-            raise HTTPException(
-                status_code=401,
-                detail="Session expired. Please login again.",
-            )
+            )   
 
         return user
 
@@ -205,6 +199,8 @@ def customer_name_from_question(message):
         "a particular customer", "particular customer",
         "specific customer", "all customers", "details",
         "information", "profile",
+        "a customer's shipment", "customer's shipment",
+        "customer shipment", "shipment of a customer",
     }
 
     for pattern in patterns:
@@ -529,9 +525,10 @@ INTENTS = {
         "total billing amount", "total billed amount",
     ],
     "revenue": [
-        "total revenue", "freight revenue", "total freight revenue",
-        "total sales", "how much revenue", "revenue generated",
-    ],
+    "total revenue", "freight revenue", "total freight revenue",
+    "total shipment revenue", "total sales",
+    "how much revenue", "revenue generated",
+],
     "average_freight": [
         "average freight", "average order value",
         "average shipment value", "average shipment cost",
@@ -548,6 +545,9 @@ INTENTS = {
     ],
     "list_customer_names": [
         "list customer names", "show customer names",
+        "list customers", "show customers",
+        "list of customers", "show list of customers",
+        "list all customers", "show all customers",
         "list all customers", "show all customers",
         "customer list", "which customers have booked",
         "show clients", "list clients", "client names",
@@ -661,15 +661,39 @@ def classify_intents(message):
             "customer_shipments",
             r"(all )?(shipments|orders|bookings).*(for|of)\s+(the\s+)?(customer\s+)?[a-z0-9]|how many (bookings|shipments|orders).*(for|does|from)|(?:bookings|shipments|orders)\s+does\s+.+\s+have",
         ),
-        (
-            "top_route",
-            r"routes?.*(most|highest).*(shipment|booking|order)|most frequently used route|route.*most shipments",
-        ),
-        (
+        ("top_route",
+ r"routes?.*(most|highest|common).*(shipment|booking|order)|most frequently used route|route.*most shipments|most common shipping routes|most common route"),
+                (
             "top_destinations",
             r"top\s*\d*\s*destinations?|most popular destinations?|highest shipment destinations?",
         ),
-        ("delayed", r"how many.*delayed|delayed delivery shipments|delayed shipments|overdue shipments"),
+        (
+            "dispatched",
+            r"how many.*dispatched|currently dispatched|show.*dispatched shipments|list.*dispatched shipments",
+        ),
+        (
+            "awaiting_delivery",
+            r"awaiting delivery|shipments awaiting delivery",
+        ),
+        (
+            "transit_list",
+            r"show all shipments.*in transit|list.*in transit.*shipments|in transit.*with their ids",
+        ),
+        (
+            "booking_confirmed_list",
+            r"show all shipments.*booking confirmed|list.*booking confirmed shipments|shipments with booking confirmed status",
+        ),
+        (
+            "latest_status_updates",
+            r"latest shipment status updates|latest status updates|recent shipment status updates",
+        ),
+        (
+    "overdue_actions",
+    r"what actions.*overdue|what should.*overdue|recommend.*actions.*overdue|how.*handle.*overdue shipments|actions.*overdue shipments",
+),
+
+
+        ("delayed", r"how many.*delayed|delayed delivery shipments|delayed shipments|overdue shipments|which shipments have been delayed|shipments.*been delayed"),
         ("cancelled", r"how many.*cancelled|cancelled shipments|canceled shipments"),
         ("delivered", r"how many.*delivered|delivered shipments"),
         ("transit", r"how many.*in transit|shipments.*in transit"),
@@ -682,26 +706,40 @@ def classify_intents(message):
         ("shipping_type_frequency", r"most frequently used shipping type|most used shipping type|popular shipping type|which shipping type.*(frequently|often|most)"),
         ("revenue_by_shipping_type", r"revenue.*shipping type|shipping type.*revenue"),
         ("average_freight_service", r"average freight.*service type|average.*freight.*by service"),
-        ("service_type_breakdown", r"active shipping rate count by service type|shipping rate count by service type|shipments?.*by service type|service type.*(breakdown|summary|count)|service wise shipments|how many (air|road|train) shipments"),
+        ("service_type_breakdown", r"active shipping rate count by service type|shipping rate count by service type|shipments?.*by service type|service type.*(breakdown|summary|count)|service wise shipments|how many (air|road|train) shipments|available shipping services|list available shipping services|what shipping services are available"),
         ("service_breakdown", r"total shipments.*shipping type|shipments.*by shipping type|shipping type.*shipment count"),
         ("highest_freight", r"highest freight|maximum freight|shipment.*highest.*freight"),
         ("outstanding_amount", r"(?:detailed|show|get|list|display).*outstanding.*(?:payment|payments|invoice|invoices|information|details)|outstanding.*(?:payment|payments|invoice|invoices).*(?:details|information)"),
+        ("payment_summary", r"(invoice|payment|billing).*(status )?summary|summary.*(invoice|payment)"),
+        ("overdue_invoices", r"invoices?.*overdue|overdue invoices?|which.*overdue invoices?"),
+        ("customer_pending_invoices", r"customers?.*(pending|unpaid).*(invoice|payment)|which customers?.*pending"),
+        ("highest_invoice_amount", r"(highest|largest|maximum).*invoice.*(amount|value)|invoice.*(highest|largest|maximum)"),
+        ("lowest_invoice_amount", r"(lowest|smallest|minimum).*invoice.*(amount|value)|invoice.*(lowest|smallest|minimum)"),
+        ("average_invoice_amount", r"average.*invoice.*amount|average invoice"),
+        ("payment_transaction_count", r"(how many|number of|count|total).*payment transactions?|payment transactions?.*(recorded|count|total)"),
+        ("pending_payment_count", r"(how many|number of|count).*payments?.*(pending|awaiting)|payments?.*still pending"),
+        ("paid_invoice_list", r"(which|show|list).*invoices?.*paid|fully paid invoices?"),
         ("invoice_collection", r"invoice collection performance|invoice collection|collection performance"),
         ("partial_invoices", r"partially paid invoices|partial payment invoices"),
         ("total_paid_amount", r"total paid amount|total payment amount received"),
         ("total_invoice_amount", r"total invoice amount|total invoiced amount"),
+        ("paid_invoices", r"how many invoices are paid|number of paid invoices|count of paid invoices"),
+        ("unpaid_invoices", r"how many invoices are unpaid|number of unpaid invoices|count of unpaid invoices"),
+        ("pending_invoices", r"how many invoices are pending|number of pending invoices|count of pending invoices"),
         ("invoice_count", r"how many invoices|total invoices"),
-        ("retention", r"customer retention|retention information|repeat customer percentage|customer repeat rate|customer loyalty"),
+        ("retention", r"customer retention|retention information|repeat customer percentage|customer repeat rate|customer loyalty|repeat bookings|repeat booking rate|customers? with repeat bookings|customers? who booked more than once"),
         ("staff_count", r"staff role distribution|distribution of staff roles|staff by role|employees by role|how many staff"),
         ("pending_eway", r"pending e[ -]?way bills?|e[ -]?way bills?.*pending"),
-("eway_summary", r"(generated|show|list|how many|total|summary).*e[ -]?way bills?|e[ -]?way bills?.*(generated|summary|details|count)"),
-("rate_comparison", r"compare.*active.*inactive.*rates?|active and inactive rates?|active vs inactive rates?"),
-("documentation", r"incomplete documentation|missing documents|documentation.*incomplete"),
-("status_comparison", r"compare.*shipment statuses?|shipment status comparison"),
+        ("eway_summary", r"(generated|show|list|how many|total|summary).*e[ -]?way bills?|e[ -]?way bills?.*(generated|summary|details|count)"),
+        ("rate_comparison", r"compare.*active.*inactive.*rates?|active and inactive rates?|active vs inactive rates?"),
+        ("documentation", r"incomplete documentation|missing documents|documentation.*incomplete"),
+        ("status_comparison", r"compare.*shipment statuses?|shipment status comparison"),
         ("monthly_performance", r"monthly shipment performance|monthly booking performance|monthly shipments?|month wise shipments?"),
-        ("latest_booking", r"latest booking|last booking|most recent booking"),
+        ("latest_booking", r"latest (?:shipment )?booking|last (?:shipment )?booking|most recent (?:shipment )?booking"),
         ("recent_orders", r"recent shipments|recent bookings|latest (five|5) bookings|last (five|5) bookings"),
         ("booking_details", r"shipment details.*booking|booking details|details.*booking id"),
+        ("crm_performance", r"crm performance summary|crm summary|customer relationship performance"),
+        ("crm_follow_up", r"how can a crm manager follow up with customers|crm manager.*follow.?up|customer follow.?up strategies|how to follow up with customers"),
         ("operational_summary", r"operational performance summary|operational summary|complete global shipping summary|global shipping summary"),
     ]
 
@@ -999,12 +1037,18 @@ def get_database_data(db):
 
     delayed = [
         o for o in orders
+        if status_of(o) == "delayed"
+    ]
+
+    overdue = [
+        o for o in orders
         if (
             status_of(o) in {"in transit", "dispatched"}
             and as_date(o.expected_delivery)
             and as_date(o.expected_delivery) < today
         )
     ]
+
     customer_orders = {}
     customer_names = {}
     customer_revenue = {}
@@ -1202,6 +1246,7 @@ def get_database_data(db):
         "cancelled": cancelled,
         "pending": pending,
         "delayed": delayed,
+        "overdue": overdue,
 
         "customers": set(customer_orders),
         "customer_orders": customer_orders,
@@ -1320,6 +1365,124 @@ def get_database_answer(intent, data, message="", db=None):
     if intent == "transit":
         return f"Shipments currently in transit: {len(data['transit'])}."
 
+    
+    if intent == "transit":
+        return f"Shipments currently in transit: {len(data['transit'])}."
+
+    if intent == "dispatched":
+        matches = [
+            o for o in orders
+            if (o.shipment_status or "").strip().lower() == "dispatched"
+        ]
+        return (
+            f"Dispatched Shipments: {len(matches)}\n"
+            + "\n".join(
+                f"{i}. {o.order_id} | "
+                f"Customer: {safe_text(o.customer_name)} | "
+                f"Status: {safe_text(o.shipment_status)}"
+                for i, o in enumerate(matches[:30], 1)
+            )
+        )
+
+    if intent == "awaiting_delivery":
+        matches = [
+            o for o in orders
+            if (o.shipment_status or "").strip().lower()
+            in {"in transit", "dispatched"}
+        ]
+        return (
+            f"Shipments Awaiting Delivery: {len(matches)}\n"
+            + "\n".join(
+                f"{i}. {o.order_id} | "
+                f"Customer: {safe_text(o.customer_name)} | "
+                f"Expected: {safe_text(o.expected_delivery)} | "
+                f"Status: {safe_text(o.shipment_status)}"
+                for i, o in enumerate(matches[:30], 1)
+            )
+        )
+
+    if intent == "transit_list":
+        matches = data["transit"]
+        return (
+            f"Shipments Currently In Transit: {len(matches)}\n"
+            + "\n".join(
+                f"{i}. {o.order_id} | "
+                f"Customer: {safe_text(o.customer_name)} | "
+                f"Status: {safe_text(o.shipment_status)}"
+                for i, o in enumerate(matches[:30], 1)
+            )
+        )
+
+    if intent == "booking_confirmed_list":
+        matches = [
+            o for o in orders
+            if (o.shipment_status or "").strip().lower()
+            == "booking confirmed"
+        ]
+        return (
+            f"Booking Confirmed Shipments: {len(matches)}\n"
+            + "\n".join(
+                f"{i}. {o.order_id} | "
+                f"Customer: {safe_text(o.customer_name)} | "
+                f"Status: {safe_text(o.shipment_status)}"
+                for i, o in enumerate(matches[:30], 1)
+            )
+        )
+
+    if intent == "latest_status_updates":
+        matches = sorted(
+            orders,
+            key=lambda o: (
+    str(
+        getattr(o, "updated_at", None)
+        or getattr(o, "created_at", None)
+        or ""
+    ),
+    str(getattr(o, "order_id", "") or ""),
+),
+            reverse=True,
+        )
+        return (
+            "Latest Shipment Status Updates:\n"
+            + "\n".join(
+                f"{i}. {o.order_id} | "
+                f"Status: {safe_text(o.shipment_status)}"
+                for i, o in enumerate(matches[:10], 1)
+            )
+        )
+
+
+    if intent == "transit_list":
+        matches = data["transit"]
+        return (
+            f"Shipments Currently In Transit: {len(matches)}\n"
+            + "\n".join(
+                f"{i}. {o.order_id} | "
+                f"Customer: {safe_text(o.customer_name)} | "
+                f"Status: {safe_text(o.shipment_status)}"
+                for i, o in enumerate(matches[:30], 1)
+            )
+        )
+
+    if intent == "latest_status_updates":
+        matches = sorted(
+            orders,
+            key=lambda o: (
+                getattr(o, "updated_at", None)
+                or getattr(o, "created_at", None)
+                or getattr(o, "id", 0)
+            ),
+            reverse=True,
+        )
+        return (
+            "Latest Shipment Status Updates:\n"
+            + "\n".join(
+                f"{i}. {o.order_id} | "
+                f"Status: {safe_text(o.shipment_status)}"
+                for i, o in enumerate(matches[:10], 1)
+            )
+        )
+
     if intent == "cancelled":
         return f"Cancelled shipments: {len(data['cancelled'])}."
 
@@ -1328,24 +1491,56 @@ def get_database_answer(intent, data, message="", db=None):
             "Pending / booking-confirmed shipments: "
             f"{len(data['pending'])}."
         )
+    if intent == "overdue_actions":
+        return (
+            "Recommended actions for overdue shipments:\n\n"
+            "1. Check the latest shipment tracking update.\n"
+            "2. Contact the carrier or transport team immediately.\n"
+            "3. Confirm the reason for the delivery delay.\n"
+            "4. Contact the customer and explain the delay.\n"
+            "5. Provide a revised expected delivery date.\n"
+            "6. Escalate critical or repeatedly delayed shipments.\n"
+            "7. Record the reason and action taken in the system.\n"
+            "8. Monitor the shipment until successful delivery.\n\n"
+            "Important: An overdue shipment is not automatically "
+            "a shipment with Delayed status. Check its actual status "
+            "and expected delivery date separately."
+        )
 
     if intent == "delayed":
         delayed = data["delayed"]
+        overdue = data["overdue"]
 
-        if not delayed:
-            return "No delayed shipments found. Overdue shipments: 0."
+        lines = [
+            f"Actual Delayed Shipments: {len(delayed)}"
+        ]
 
-        return (
-            f"Delayed Delivery Shipments: {len(delayed)}\n"
-            + "\n".join(
+        if delayed:
+            lines.extend(
+                f"{i}. {o.order_id} | "
+                f"Customer: {safe_text(o.customer_name)} | "
+                f"Status: {safe_text(o.shipment_status)}"
+                for i, o in enumerate(delayed[:30], 1)
+            )
+        else:
+            lines.append("No shipments with Delayed status.")
+
+        lines.append(
+            f"\nOverdue Shipments (past expected date): {len(overdue)}"
+        )
+
+        if overdue:
+            lines.extend(
                 f"{i}. {o.order_id} | "
                 f"Customer: {safe_text(o.customer_name)} | "
                 f"Expected: {safe_text(o.expected_delivery)} | "
                 f"Status: {safe_text(o.shipment_status)}"
-                for i, o in enumerate(delayed[:30], 1)
+                for i, o in enumerate(overdue[:30], 1)
             )
-        )
+        else:
+            lines.append("No overdue shipments found.")
 
+        return "\n".join(lines)
     if intent in {"status_summary", "status_comparison"}:
         counts = defaultdict(int)
 
@@ -1414,7 +1609,7 @@ def get_database_answer(intent, data, message="", db=None):
                 return "No customers with multiple bookings were found."
 
             return "Customers with Multiple Bookings:\n" + "\n".join(
-                f"{i}. {data['customer_names'].get(key, key)} — {value} bookings"
+                f"{i}. {data['customer_names'].get(key, key)} - {value} bookings"
                 for i, (key, value) in enumerate(ranked, 1)
             )
 
@@ -1428,7 +1623,7 @@ def get_database_answer(intent, data, message="", db=None):
         )[:limit]
 
         return "Top Customers by Shipment Count:\n" + "\n".join(
-            f"{i}. {data['customer_names'].get(key, key)} — {value} shipments"
+            f"{i}. {data['customer_names'].get(key, key)} - {value} shipments"
             for i, (key, value) in enumerate(ranked, 1)
         )
 
@@ -1577,7 +1772,7 @@ def get_database_answer(intent, data, message="", db=None):
         )
 
         return "Customer-wise Freight Revenue:\n" + "\n".join(
-            f"{i}. {data['customer_names'].get(key, key)} — {money(value)}"
+            f"{i}. {data['customer_names'].get(key, key)} - {money(value)}"
             for i, (key, value) in enumerate(ranked, 1)
         )
 
@@ -1605,7 +1800,7 @@ def get_database_answer(intent, data, message="", db=None):
         return (
             "Customers by Outstanding Amount:\n"
             + "\n".join(
-                f"{i}. {labels.get(key, key)} — {money(value)}"
+                f"{i}. {labels.get(key, key)} - {money(value)}"
                 for i, (key, value) in enumerate(ranked, 1)
             )
             + f"\n\nTotal outstanding: {money(sum(values.values()))}"
@@ -1673,7 +1868,7 @@ def get_database_answer(intent, data, message="", db=None):
             "Routes with Most Shipments:\n"
             + (
                 "\n".join(
-                    f"{i}. {key} — {value} shipments"
+                    f"{i}. {key} - {value} shipments"
                     for i, (key, value) in enumerate(ranked, 1)
                 )
                 if ranked
@@ -1692,7 +1887,7 @@ def get_database_answer(intent, data, message="", db=None):
             "Top 5 Shipping Destinations:\n"
             + (
                 "\n".join(
-                    f"{i}. {key} — {value} shipments"
+                    f"{i}. {key} - {value} shipments"
                     for i, (key, value) in enumerate(ranked, 1)
                 )
                 if ranked
@@ -2067,10 +2262,18 @@ def get_database_answer(intent, data, message="", db=None):
         "pending_invoices",
         "overdue_invoices",
         "payment_summary",
+        "unpaid_invoices",
         "total_paid_amount",
         "outstanding_amount",
         "total_invoice_amount",
         "invoice_collection",
+        "customer_pending_invoices",
+        "highest_invoice_amount",
+        "lowest_invoice_amount",
+        "average_invoice_amount",
+        "payment_transaction_count",
+        "pending_payment_count",
+        "paid_invoice_list",
     }
 
     if intent in invoice_intents:
@@ -2112,6 +2315,61 @@ def get_database_answer(intent, data, message="", db=None):
             for info in statuses
         )
 
+        if intent == "customer_pending_invoices":
+            details = []
+            for invoice_item, info in zip(invoices, statuses):
+                if info["outstanding"] <= 0:
+                    continue
+                linked_order = next(
+                    (o for o in orders if o.order_id == invoice_item.order_id),
+                    None,
+                )
+                customer = safe_text(
+                    linked_order.customer_name if linked_order else None,
+                    "Customer not linked",
+                )
+                details.append(
+                    f"{customer} | {invoice_item.invoice_number} | "
+                    f"{info['status']} | Outstanding: {money(info['outstanding'])}"
+                )
+            return (
+                "Customers with pending invoice payments:\n"
+                + ("\n".join(details) if details else "No outstanding customer invoices found.")
+            )
+
+        if intent == "highest_invoice_amount":
+            if not invoices:
+                return "No invoices are available."
+            item = max(invoices, key=lambda x: float(x.total_amount or 0))
+            return f"Highest invoice: {item.invoice_number} | Amount: {money(item.total_amount)}"
+
+        if intent == "lowest_invoice_amount":
+            if not invoices:
+                return "No invoices are available."
+            item = min(invoices, key=lambda x: float(x.total_amount or 0))
+            return f"Lowest invoice: {item.invoice_number} | Amount: {money(item.total_amount)}"
+
+        if intent == "average_invoice_amount":
+            average = billed / len(invoices) if invoices else 0
+            return f"Average invoice amount: {money(average)}."
+
+        if intent == "payment_transaction_count":
+            return f"Total payment transactions recorded: {len(data['payments'])}."
+
+        if intent == "pending_payment_count":
+            return f"Pending payment transactions: {len(data['payment_pending'])}."
+
+        if intent == "paid_invoice_list":
+            details = [
+                f"{item.invoice_number} | {money(info['total_amount'])}"
+                for item, info in zip(invoices, statuses)
+                if info["status"] == "Paid"
+            ]
+            return (
+                "Fully paid invoices:\n"
+                + ("\n".join(details) if details else "No fully paid invoices found.")
+            )
+
         if intent == "invoice_count":
             return f"Total invoices in database: {len(invoices)}."
 
@@ -2121,13 +2379,11 @@ def get_database_answer(intent, data, message="", db=None):
         if intent == "partial_invoices":
             return f"Partially paid invoices: {partial}."
 
+        if intent == "unpaid_invoices":
+            return f"Unpaid invoices: {pending + overdue}."
+
         if intent == "pending_invoices":
-            return (
-                f"Unpaid/pending invoices: {pending + overdue}\n"
-                f"Partially paid invoices: {partial}\n"
-                f"Pending payment transactions: {len(data['payment_pending'])}\n"
-                f"Total outstanding invoice amount: {money(outstanding)}"
-            )
+            return f"Pending invoices: {pending}."
 
         if intent == "overdue_invoices":
             return f"Overdue invoices: {overdue}."
@@ -2255,6 +2511,39 @@ def get_database_answer(intent, data, message="", db=None):
             "invoice value and proof of delivery for delivered shipments."
         )
 
+    if intent == "crm_performance":
+        total = data["total"]
+        delivered_count = len(data["delivered"])
+
+        delivery_rate = (
+            delivered_count / total * 100
+            if total
+            else 0
+        )
+
+        return (
+            "CRM PERFORMANCE SUMMARY\n"
+            f"Total shipments: {total}\n"
+            f"Delivered: {delivered_count}\n"
+            f"In transit: {len(data['transit'])}\n"
+            f"Pending / booking confirmed: {len(data['pending'])}\n"
+            f"Delayed: {len(data['delayed'])}\n"
+            f"Unique customers: {len(data['customers'])}\n"
+            f"Delivery completion rate: {delivery_rate:.2f}%"
+        )
+
+    if intent == "crm_follow_up":
+        return (
+            "CRM CUSTOMER FOLLOW-UP GUIDELINES\n"
+            "1. Booking confirmation: Contact customers after a booking is created and share the booking ID.\n"
+            "2. Shipment updates: Send tracking updates when a shipment is dispatched or its status changes.\n"
+            "3. Delay follow-up: For overdue shipments, inform the customer, explain the latest status, and share the revised ETA when available.\n"
+            "4. Delivery confirmation: Confirm successful delivery and ask whether the shipment arrived in good condition.\n"
+            "5. Customer feedback: Record feedback, complaints, and resolution actions in the customer history.\n"
+            "6. Next-step reminder: Follow up on unresolved shipment queries until they are closed.\n"
+            "Tip: Record the contact date, communication channel, customer response, and next follow-up date."
+        )
+        
     if intent == "operational_summary":
         total = data["total"]
         delivered_count = len(data["delivered"])
@@ -2274,7 +2563,6 @@ def get_database_answer(intent, data, message="", db=None):
             f"Pending / booking confirmed: {len(data['pending'])}\n"
             f"Delayed: {len(data['delayed'])}\n"
             f"Delivery completion rate: {delivery_rate:.2f}%\n"
-            f"Total freight revenue: {money(data['revenue'])}\n"
             f"Unique customers: {len(data['customers'])}\n"
             f"Active shipping rates: {len(data['active_rates'])}\n"
             f"Generated E-Way Bills: {len(data['eway_generated'])}\n"
@@ -2293,10 +2581,10 @@ CRM_ALLOWED_INTENTS = {
     "last_7_days", "last_30_days", "delivered", "transit",
     "delayed", "cancelled", "pending", "status_summary",
     "status_comparison", "customers", "today_customers",
-    "list_customer_names", "top_customer_orders",
+    "list_customer_names", "customer_details", "customer_shipments","top_customer_orders",
     "multiple_bookings", "top_route", "top_destinations",
     "origin", "destination", "recent_orders", "latest_booking",
-    "customer_details", "customer_shipments", "customer_revenue",
+    "top_customer_orders", "multiple_bookings", "top_route", "top_destinations","service_type_breakdown","crm_performance","crm_follow_up",
     "retention", "invoice_count", "paid_invoices",
     "partial_invoices", "pending_invoices", "overdue_invoices",
     "payment_summary", "booking_details",
@@ -2312,10 +2600,13 @@ OPERATIONS_ALLOWED_INTENTS = {
     "total_rates", "average_transit", "service_breakdown",
     "pending_eway", "eway_summary", "documentation",
     "operational_summary", "shipping_type_frequency",
+    "service_type_breakdown","customers","dispatched","overdue_actions",
+    "awaiting_delivery","transit_list","latest_status_updates","booking_confirmed_list",
 }
 ACCOUNTS_ALLOWED_INTENTS = {
-    "invoice_count",
+    "invoice_count",    
     "paid_invoices",
+    "unpaid_invoices",
     "partial_invoices",
     "pending_invoices",
     "overdue_invoices",
@@ -2323,6 +2614,14 @@ ACCOUNTS_ALLOWED_INTENTS = {
     "total_paid_amount",
     "outstanding_amount",
     "total_invoice_amount",
+    "invoice_collection",
+    "customer_pending_invoices",
+    "highest_invoice_amount",
+    "lowest_invoice_amount",
+    "average_invoice_amount",
+    "payment_transaction_count",
+    "pending_payment_count",
+    "paid_invoice_list",
 }
 
 # ---------------------------------------------------------------------
@@ -2365,7 +2664,7 @@ def customer_support(
     finance_words = [
         "invoice", "invoices", "payment", "payments",
         "paid", "unpaid", "outstanding", "billing",
-        "overdue", "finance", "financial",
+        "finance", "financial",
     ]
 
     if role in {"operations", "customer"} and contains_any(
@@ -2401,14 +2700,14 @@ def customer_support(
                     detail="You are not authorized to view this shipment.",
                 )
 
-        if role in {"crm", "operations", "customer"}:
+        if role in ("crm", "customer"):
             return response(
                 f"Shipment ID: {order.order_id}\n"
                 f"Shipment Status: {order.shipment_status or 'Unknown'}",
                 "Shipping Database",
             )
 
-        if role == "admin":
+        if role in ("admin", "operations"):
             return response(
                 f"Shipment Details:\n"
                 f"Order ID: {order.order_id}\n"
@@ -2603,26 +2902,26 @@ def customer_prompt(step, language="en"):
         },
     
         "ta": {
-            "origin": "உங்கள் shipping quote தொடங்குவோம்! பொருட்கள் அனுப்பும் ஊர் அல்லது 6 இலக்க pincode என்ன?",
-            "destination": "பொருட்கள் சென்றடைய வேண்டிய ஊர் அல்லது 6 இலக்க pincode என்ன?",
-            "service_type": "எந்த service வேண்டும்? Air, Road அல்லது Train?",
-            "shipping_type": "எந்த shipping type வேண்டும்? FCL அல்லது LCL?",
-            "container_type": "எந்த container size வேண்டும்? 20ft அல்லது 40ft?",
-            "material_type": "என்ன பொருள் அனுப்புகிறீர்கள்? General Goods, Electronics, Clothing, Food, Fragile Items, Machinery அல்லது Furniture.",
-            "number_of_boxes": "எத்தனை boxes அல்லது packages அனுப்புகிறீர்கள்?",
-            "weight_kg": "மொத்த shipment weight எத்தனை kg?",
-            "payment_mode": "எந்த payment mode வேண்டும்? Cash, ToPay அல்லது Credit?",
+            "origin": "à®‰à®™à¯à®•à®³à¯ shipping quote à®¤à¯Šà®Ÿà®™à¯à®•à¯à®µà¯‹à®®à¯! à®ªà¯Šà®°à¯à®Ÿà¯à®•à®³à¯ à®…à®©à¯à®ªà¯à®ªà¯à®®à¯ à®Šà®°à¯ à®…à®²à¯à®²à®¤à¯ 6 à®‡à®²à®•à¯à®• pincode à®Žà®©à¯à®©?",
+            "destination": "à®ªà¯Šà®°à¯à®Ÿà¯à®•à®³à¯ à®šà¯†à®©à¯à®±à®Ÿà¯ˆà®¯ à®µà¯‡à®£à¯à®Ÿà®¿à®¯ à®Šà®°à¯ à®…à®²à¯à®²à®¤à¯ 6 à®‡à®²à®•à¯à®• pincode à®Žà®©à¯à®©?",
+            "service_type": "à®Žà®¨à¯à®¤ service à®µà¯‡à®£à¯à®Ÿà¯à®®à¯? Air, Road à®…à®²à¯à®²à®¤à¯ Train?",
+            "shipping_type": "à®Žà®¨à¯à®¤ shipping type à®µà¯‡à®£à¯à®Ÿà¯à®®à¯? FCL à®…à®²à¯à®²à®¤à¯ LCL?",
+            "container_type": "à®Žà®¨à¯à®¤ container size à®µà¯‡à®£à¯à®Ÿà¯à®®à¯? 20ft à®…à®²à¯à®²à®¤à¯ 40ft?",
+            "material_type": "à®Žà®©à¯à®© à®ªà¯Šà®°à¯à®³à¯ à®…à®©à¯à®ªà¯à®ªà¯à®•à®¿à®±à¯€à®°à¯à®•à®³à¯? General Goods, Electronics, Clothing, Food, Fragile Items, Machinery à®…à®²à¯à®²à®¤à¯ Furniture.",
+            "number_of_boxes": "à®Žà®¤à¯à®¤à®©à¯ˆ boxes à®…à®²à¯à®²à®¤à¯ packages à®…à®©à¯à®ªà¯à®ªà¯à®•à®¿à®±à¯€à®°à¯à®•à®³à¯?",
+            "weight_kg": "à®®à¯Šà®¤à¯à®¤ shipment weight à®Žà®¤à¯à®¤à®©à¯ˆ kg?",
+            "payment_mode": "à®Žà®¨à¯à®¤ payment mode à®µà¯‡à®£à¯à®Ÿà¯à®®à¯? Cash, ToPay à®…à®²à¯à®²à®¤à¯ Credit?",
         },
         "hi": {
-            "origin": "आपका shipping quote शुरू करते हैं! सामान कहाँ से भेजना है? शहर या 6 अंकों का pincode बताएं।",
-            "destination": "सामान किस शहर या स्थान पर भेजना है? शहर या 6 अंकों का pincode बताएं।",
-            "service_type": "आपको कौन-सी सेवा चाहिए: Air, Road या Train?",
-            "shipping_type": "आपको कौन-सा shipping type चाहिए: FCL या LCL?",
-            "container_type": "आपको कौन-सा container size चाहिए: 20ft या 40ft?",
-            "material_type": "आप कौन-सा सामान भेज रहे हैं? General Goods, Electronics, Clothing, Food, Fragile Items, Machinery या Furniture.",
-            "number_of_boxes": "आप कितने boxes या packages भेज रहे हैं?",
-            "weight_kg": "आपके shipment का कुल वजन कितने kg है?",
-            "payment_mode": "आप कौन-सा payment mode पसंद करेंगे: Cash, ToPay या Credit?",
+            "origin": "à¤†à¤ªà¤•à¤¾ shipping quote à¤¶à¥à¤°à¥‚ à¤•à¤°à¤¤à¥‡ à¤¹à¥ˆà¤‚! à¤¸à¤¾à¤®à¤¾à¤¨ à¤•à¤¹à¤¾à¤ à¤¸à¥‡ à¤­à¥‡à¤œà¤¨à¤¾ à¤¹à¥ˆ? à¤¶à¤¹à¤° à¤¯à¤¾ 6 à¤…à¤‚à¤•à¥‹à¤‚ à¤•à¤¾ pincode à¤¬à¤¤à¤¾à¤à¤‚à¥¤",
+            "destination": "à¤¸à¤¾à¤®à¤¾à¤¨ à¤•à¤¿à¤¸ à¤¶à¤¹à¤° à¤¯à¤¾ à¤¸à¥à¤¥à¤¾à¤¨ à¤ªà¤° à¤­à¥‡à¤œà¤¨à¤¾ à¤¹à¥ˆ? à¤¶à¤¹à¤° à¤¯à¤¾ 6 à¤…à¤‚à¤•à¥‹à¤‚ à¤•à¤¾ pincode à¤¬à¤¤à¤¾à¤à¤‚à¥¤",
+            "service_type": "à¤†à¤ªà¤•à¥‹ à¤•à¥Œà¤¨-à¤¸à¥€ à¤¸à¥‡à¤µà¤¾ à¤šà¤¾à¤¹à¤¿à¤: Air, Road à¤¯à¤¾ Train?",
+            "shipping_type": "à¤†à¤ªà¤•à¥‹ à¤•à¥Œà¤¨-à¤¸à¤¾ shipping type à¤šà¤¾à¤¹à¤¿à¤: FCL à¤¯à¤¾ LCL?",
+            "container_type": "à¤†à¤ªà¤•à¥‹ à¤•à¥Œà¤¨-à¤¸à¤¾ container size à¤šà¤¾à¤¹à¤¿à¤: 20ft à¤¯à¤¾ 40ft?",
+            "material_type": "à¤†à¤ª à¤•à¥Œà¤¨-à¤¸à¤¾ à¤¸à¤¾à¤®à¤¾à¤¨ à¤­à¥‡à¤œ à¤°à¤¹à¥‡ à¤¹à¥ˆà¤‚? General Goods, Electronics, Clothing, Food, Fragile Items, Machinery à¤¯à¤¾ Furniture.",
+            "number_of_boxes": "à¤†à¤ª à¤•à¤¿à¤¤à¤¨à¥‡ boxes à¤¯à¤¾ packages à¤­à¥‡à¤œ à¤°à¤¹à¥‡ à¤¹à¥ˆà¤‚?",
+            "weight_kg": "à¤†à¤ªà¤•à¥‡ shipment à¤•à¤¾ à¤•à¥à¤² à¤µà¤œà¤¨ à¤•à¤¿à¤¤à¤¨à¥‡ kg à¤¹à¥ˆ?",
+            "payment_mode": "à¤†à¤ª à¤•à¥Œà¤¨-à¤¸à¤¾ payment mode à¤ªà¤¸à¤‚à¤¦ à¤•à¤°à¥‡à¤‚à¤—à¥‡: Cash, ToPay à¤¯à¤¾ Credit?",
         },
     }
 
@@ -2680,7 +2979,7 @@ def parse_customer_answer(step, message):
 
     # Convert Hindi and Tamil numeric digits into English digits.
     digit_map = str.maketrans(
-        "०१२३४५६७८९௦௧௨௩௪௫௬௭௮௯",
+        "à¥¦à¥§à¥¨à¥©à¥ªà¥«à¥¬à¥­à¥®à¥¯à¯¦à¯§à¯¨à¯©à¯ªà¯«à¯¬à¯­à¯®à¯¯",
         "01234567890123456789",
     )
     value = value.translate(digit_map)
@@ -2699,36 +2998,36 @@ def parse_customer_answer(step, message):
         if any(word in location_key for word in ["mumbai", "bombay"]):
             return "mumbai"
 
-        if value == "சென்னை":
+        if value == "à®šà¯†à®©à¯à®©à¯ˆ":
             return "chennai"
 
-        if value == "மும்பை":
+        if value == "à®®à¯à®®à¯à®ªà¯ˆ":
             return "mumbai"
 
-        if value in {"चेन्नई", "मद्रास"}:
+        if value in {"à¤šà¥‡à¤¨à¥à¤¨à¤ˆ", "à¤®à¤¦à¥à¤°à¤¾à¤¸"}:
             return "chennai"
 
-        if value in {"मुंबई", "बॉम्बे"}:
+        if value in {"à¤®à¥à¤‚à¤¬à¤ˆ", "à¤¬à¥‰à¤®à¥à¤¬à¥‡"}:
             return "mumbai"
 
         return value
 
     if step == "service_type":
         if any(word in text for word in [
-            "air", "aircargo", "flight", "விமானம்",
-            "விமான", "हवाई", "विमान",
+            "air", "aircargo", "flight", "à®µà®¿à®®à®¾à®©à®®à¯",
+            "à®µà®¿à®®à®¾à®©", "à¤¹à¤µà¤¾à¤ˆ", "à¤µà¤¿à¤®à¤¾à¤¨",
         ]):
             return "Air"
 
         if any(word in text for word in [
             "road", "roadtransport", "lorry", "truck",
-            "சாலை", "சாலை வழி", "सड़क", "सड़क",
+            "à®šà®¾à®²à¯ˆ", "à®šà®¾à®²à¯ˆ à®µà®´à®¿", "à¤¸à¤¡à¤¼à¤•", "à¤¸à¥œà¤•",
         ]):
             return "Road"
 
         if any(word in text for word in [
-            "train", "rail", "ரயில்", "ரெயில்",
-            "रेल", "ट्रेन",
+            "train", "rail", "à®°à®¯à®¿à®²à¯", "à®°à¯†à®¯à®¿à®²à¯",
+            "à¤°à¥‡à¤²", "à¤Ÿà¥à¤°à¥‡à¤¨",
         ]):
             return "Train"
 
@@ -2737,15 +3036,15 @@ def parse_customer_answer(step, message):
     if step == "shipping_type":
         if any(word in text for word in [
             "fcl", "full container", "full load",
-            "முழு கன்டெய்னர்", "முழு கண்டெய்னர்",
-            "पूरा कंटेनर", "पूर्ण कंटेनर",
+            "à®®à¯à®´à¯ à®•à®©à¯à®Ÿà¯†à®¯à¯à®©à®°à¯", "à®®à¯à®´à¯ à®•à®£à¯à®Ÿà¯†à®¯à¯à®©à®°à¯",
+            "à¤ªà¥‚à¤°à¤¾ à¤•à¤‚à¤Ÿà¥‡à¤¨à¤°", "à¤ªà¥‚à¤°à¥à¤£ à¤•à¤‚à¤Ÿà¥‡à¤¨à¤°",
         ]):
             return "FCL"
 
         if any(word in text for word in [
             "lcl", "less than container", "partial load",
-            "பகுதி கன்டெய்னர்", "பகுதி கண்டெய்னர்",
-            "आंशिक कंटेनर", "कम सामान",
+            "à®ªà®•à¯à®¤à®¿ à®•à®©à¯à®Ÿà¯†à®¯à¯à®©à®°à¯", "à®ªà®•à¯à®¤à®¿ à®•à®£à¯à®Ÿà¯†à®¯à¯à®©à®°à¯",
+            "à¤†à¤‚à¤¶à¤¿à¤• à¤•à¤‚à¤Ÿà¥‡à¤¨à¤°", "à¤•à¤® à¤¸à¤¾à¤®à¤¾à¤¨",
         ]):
             return "LCL"
 
@@ -2753,12 +3052,12 @@ def parse_customer_answer(step, message):
 
     if step == "container_type":
         if "20" in key or any(word in text for word in [
-            "இருபது", "बीस",
+            "à®‡à®°à¯à®ªà®¤à¯", "à¤¬à¥€à¤¸",
         ]):
             return "20ft"
 
         if "40" in key or any(word in text for word in [
-            "நாற்பது", "चालीस",
+            "à®¨à®¾à®±à¯à®ªà®¤à¯", "à¤šà¤¾à¤²à¥€à¤¸",
         ]):
             return "40ft"
 
@@ -2767,46 +3066,46 @@ def parse_customer_answer(step, message):
     if step == "material_type":
         material_aliases = {
             "General Goods": [
-                "general goods", "general", "பொதுப் பொருட்கள்",
-                "பொது பொருட்கள்", "सामान्य सामान",
+                "general goods", "general", "à®ªà¯Šà®¤à¯à®ªà¯ à®ªà¯Šà®°à¯à®Ÿà¯à®•à®³à¯",
+                "à®ªà¯Šà®¤à¯ à®ªà¯Šà®°à¯à®Ÿà¯à®•à®³à¯", "à¤¸à¤¾à¤®à¤¾à¤¨à¥à¤¯ à¤¸à¤¾à¤®à¤¾à¤¨",
             ],
             "Electronics": [
-                "electronics", "electronic", "எலக்ட்ரானிக்ஸ்",
-                "மின்னணு பொருட்கள்", "इलेक्ट्रॉनिक्स",
+                "electronics", "electronic", "à®Žà®²à®•à¯à®Ÿà¯à®°à®¾à®©à®¿à®•à¯à®¸à¯",
+                "à®®à®¿à®©à¯à®©à®£à¯ à®ªà¯Šà®°à¯à®Ÿà¯à®•à®³à¯", "à¤‡à¤²à¥‡à¤•à¥à¤Ÿà¥à¤°à¥‰à¤¨à¤¿à¤•à¥à¤¸",
             ],
             "Clothing & Textiles": [
                 "clothing", "textiles", "textile", "dress",
-                "ஆடைகள்", "துணிகள்", "कपड़े", "वस्त्र",
+                "à®†à®Ÿà¯ˆà®•à®³à¯", "à®¤à¯à®£à®¿à®•à®³à¯", "à¤•à¤ªà¤¡à¤¼à¥‡", "à¤µà¤¸à¥à¤¤à¥à¤°",
             ],
             "Food & Perishables": [
                 "food", "perishable", "foods",
-                "உணவு", "உணவுப் பொருட்கள்", "खाद्य", "खाना",
+                "à®‰à®£à®µà¯", "à®‰à®£à®µà¯à®ªà¯ à®ªà¯Šà®°à¯à®Ÿà¯à®•à®³à¯", "à¤–à¤¾à¤¦à¥à¤¯", "à¤–à¤¾à¤¨à¤¾",
             ],
             "Fragile Items": [
                 "fragile", "glass", "breakable",
-                "உடையக்கூடிய பொருட்கள்", "கண்ணாடி",
-                "नाजुक सामान", "कांच",
+                "à®‰à®Ÿà¯ˆà®¯à®•à¯à®•à¯‚à®Ÿà®¿à®¯ à®ªà¯Šà®°à¯à®Ÿà¯à®•à®³à¯", "à®•à®£à¯à®£à®¾à®Ÿà®¿",
+                "à¤¨à¤¾à¤œà¥à¤• à¤¸à¤¾à¤®à¤¾à¤¨", "à¤•à¤¾à¤‚à¤š",
             ],
             "Machinery": [
-                "machinery", "machine", "இயந்திரம்",
-                "இயந்திரங்கள்", "मशीनरी", "मशीन",
+                "machinery", "machine", "à®‡à®¯à®¨à¯à®¤à®¿à®°à®®à¯",
+                "à®‡à®¯à®¨à¯à®¤à®¿à®°à®™à¯à®•à®³à¯", "à¤®à¤¶à¥€à¤¨à¤°à¥€", "à¤®à¤¶à¥€à¤¨",
             ],
             "Chemicals": [
-                "chemical", "chemicals", "ரசாயனம்",
-                "இரசாயனம்", "रसायन",
+                "chemical", "chemicals", "à®°à®šà®¾à®¯à®©à®®à¯",
+                "à®‡à®°à®šà®¾à®¯à®©à®®à¯", "à¤°à¤¸à¤¾à¤¯à¤¨",
             ],
             "Pharmaceuticals": [
                 "pharmaceutical", "medicine", "medicines",
-                "மருந்து", "மருந்துகள்", "दवाइयां", "दवा",
+                "à®®à®°à¯à®¨à¯à®¤à¯", "à®®à®°à¯à®¨à¯à®¤à¯à®•à®³à¯", "à¤¦à¤µà¤¾à¤‡à¤¯à¤¾à¤‚", "à¤¦à¤µà¤¾",
             ],
             "Furniture": [
-                "furniture", "மரச்சாமான்கள்",
-                "फर्नीचर",
+                "furniture", "à®®à®°à®šà¯à®šà®¾à®®à®¾à®©à¯à®•à®³à¯",
+                "à¤«à¤°à¥à¤¨à¥€à¤šà¤°",
             ],
             "Automotive Parts": [
                 "automotive parts", "auto parts", "car parts",
-                "வாகன உதிரிபாகங்கள்", "வாகன பாகங்கள்",
-                "वाहन के पुर्जे",
+                "à®µà®¾à®•à®© à®‰à®¤à®¿à®°à®¿à®ªà®¾à®•à®™à¯à®•à®³à¯", "à®µà®¾à®•à®© à®ªà®¾à®•à®™à¯à®•à®³à¯",
+                "à¤µà¤¾à¤¹à¤¨ à¤•à¥‡ à¤ªà¥à¤°à¥à¤œà¥‡",
             ],
         }
 
@@ -2844,20 +3143,20 @@ def parse_customer_answer(step, message):
 
     if step == "payment_mode":
         if any(word in text for word in [
-            "cash", "கேஷ்", "பணம்", "नकद",
+            "cash", "à®•à¯‡à®·à¯", "à®ªà®£à®®à¯", "à¤¨à¤•à¤¦",
         ]):
             return "Cash"
 
         if any(word in text for word in [
             "topay", "to pay", "receiver pays",
-            "பெறுபவர் செலுத்த", "பெறுநர் செலுத்த",
-            "प्राप्तकर्ता भुगतान",
+            "à®ªà¯†à®±à¯à®ªà®µà®°à¯ à®šà¯†à®²à¯à®¤à¯à®¤", "à®ªà¯†à®±à¯à®¨à®°à¯ à®šà¯†à®²à¯à®¤à¯à®¤",
+            "à¤ªà¥à¤°à¤¾à¤ªà¥à¤¤à¤•à¤°à¥à¤¤à¤¾ à¤­à¥à¤—à¤¤à¤¾à¤¨",
         ]):
             return "ToPay"
 
         if any(word in text for word in [
-            "credit", "கிரெடிட்", "கடன்",
-            "उधार", "क्रेडिट",
+            "credit", "à®•à®¿à®°à¯†à®Ÿà®¿à®Ÿà¯", "à®•à®Ÿà®©à¯",
+            "à¤‰à¤§à¤¾à¤°", "à¤•à¥à¤°à¥‡à¤¡à¤¿à¤Ÿ",
         ]):
             return "Credit"
 
@@ -2974,25 +3273,25 @@ def customer_faq_reply(message, db=None):
 
     # Direct Tamil contact detection
     tamil_contact_words = [
-        "தொடர்பு",
-        "தொடர்புகளை",
-        "தொடர்பு விவரம்",
-        "தொடர்பு விவரங்கள்",
-        "தொடர்பு விவரங்களை",
-        "தொடர்பு விவரங்களைத் தரவும்",
-        "தொடர்பு எண்",
-        "மொபைல்",
-        "மொபைல் எண்",
-        "மின்னஞ்சல்",
+        "à®¤à¯Šà®Ÿà®°à¯à®ªà¯",
+        "à®¤à¯Šà®Ÿà®°à¯à®ªà¯à®•à®³à¯ˆ",
+        "à®¤à¯Šà®Ÿà®°à¯à®ªà¯ à®µà®¿à®µà®°à®®à¯",
+        "à®¤à¯Šà®Ÿà®°à¯à®ªà¯ à®µà®¿à®µà®°à®™à¯à®•à®³à¯",
+        "à®¤à¯Šà®Ÿà®°à¯à®ªà¯ à®µà®¿à®µà®°à®™à¯à®•à®³à¯ˆ",
+        "à®¤à¯Šà®Ÿà®°à¯à®ªà¯ à®µà®¿à®µà®°à®™à¯à®•à®³à¯ˆà®¤à¯ à®¤à®°à®µà¯à®®à¯",
+        "à®¤à¯Šà®Ÿà®°à¯à®ªà¯ à®Žà®£à¯",
+        "à®®à¯Šà®ªà¯ˆà®²à¯",
+        "à®®à¯Šà®ªà¯ˆà®²à¯ à®Žà®£à¯",
+        "à®®à®¿à®©à¯à®©à®žà¯à®šà®²à¯",
     ]
 
     if any(word in raw_text for word in tamil_contact_words):
         return (
-            "SMARTLOGIX Customer Care தொடர்பு விவரங்கள்:\n"
+            "SMARTLOGIX Customer Care à®¤à¯Šà®Ÿà®°à¯à®ªà¯ à®µà®¿à®µà®°à®™à¯à®•à®³à¯:\n"
             "Customer Care: SMARTLOGIX Customer Support Team\n"
-            "மொபைல் 1: 8124011118\n"
-            "மொபைல் 2: 8685180378\n"
-            "மின்னஞ்சல்: SMARTLOGIXAICUSTOMERSUPPORT@GMAIL.COM"
+            "à®®à¯Šà®ªà¯ˆà®²à¯ 1: 8124011118\n"
+            "à®®à¯Šà®ªà¯ˆà®²à¯ 2: 8685180378\n"
+            "à®®à®¿à®©à¯à®©à®žà¯à®šà®²à¯: SMARTLOGIXAICUSTOMERSUPPORT@GMAIL.COM"
         )
 
     language = detect_customer_language(message)
@@ -3010,13 +3309,13 @@ def customer_faq_reply(message, db=None):
     # Greetings
     if contains_any(text, [
         "hello", "hi", "hey", "good morning", "good afternoon",
-        "vanakkam", "வணக்கம்", "नमस्ते", "नमस्कार",
+        "vanakkam", "à®µà®£à®•à¯à®•à®®à¯", "à¤¨à¤®à¤¸à¥à¤¤à¥‡", "à¤¨à¤®à¤¸à¥à¤•à¤¾à¤°",
     ]):
         return answer(
             "Hello! Welcome to SMARTLOGIX. I can help with company information, shipping services, shipment tracking, contact details and simulated shipping estimates. Type 'quote' to start a quote.",
-            "வணக்கம்! SMARTLOGIX-க்கு வரவேற்கிறோம். நிறுவன விவரங்கள், shipping services, shipment tracking, contact details மற்றும் demo shipping estimate பற்றி உதவ முடியும். Quote தொடங்க 'quote' என்று சொல்லுங்கள்.",
+            "à®µà®£à®•à¯à®•à®®à¯! SMARTLOGIX-à®•à¯à®•à¯ à®µà®°à®µà¯‡à®±à¯à®•à®¿à®±à¯‹à®®à¯. à®¨à®¿à®±à¯à®µà®© à®µà®¿à®µà®°à®™à¯à®•à®³à¯, shipping services, shipment tracking, contact details à®®à®±à¯à®±à¯à®®à¯ demo shipping estimate à®ªà®±à¯à®±à®¿ à®‰à®¤à®µ à®®à¯à®Ÿà®¿à®¯à¯à®®à¯. Quote à®¤à¯Šà®Ÿà®™à¯à®• 'quote' à®Žà®©à¯à®±à¯ à®šà¯Šà®²à¯à®²à¯à®™à¯à®•à®³à¯.",
             "Vanakkam! SMARTLOGIX-ku welcome. Company details, shipping services, shipment tracking, contact details, shipping quote ellathukkum help panren. Quote start panna 'quote' nu sollunga.",
-            "नमस्ते! SMARTLOGIX में आपका स्वागत है। मैं कंपनी की जानकारी, shipping services, shipment tracking, contact details और demo shipping estimate में मदद कर सकता हूँ। Quote शुरू करने के लिए 'quote' लिखें।",
+            "à¤¨à¤®à¤¸à¥à¤¤à¥‡! SMARTLOGIX à¤®à¥‡à¤‚ à¤†à¤ªà¤•à¤¾ à¤¸à¥à¤µà¤¾à¤—à¤¤ à¤¹à¥ˆà¥¤ à¤®à¥ˆà¤‚ à¤•à¤‚à¤ªà¤¨à¥€ à¤•à¥€ à¤œà¤¾à¤¨à¤•à¤¾à¤°à¥€, shipping services, shipment tracking, contact details à¤”à¤° demo shipping estimate à¤®à¥‡à¤‚ à¤®à¤¦à¤¦ à¤•à¤° à¤¸à¤•à¤¤à¤¾ à¤¹à¥‚à¤à¥¤ Quote à¤¶à¥à¤°à¥‚ à¤•à¤°à¤¨à¥‡ à¤•à¥‡ à¤²à¤¿à¤ 'quote' à¤²à¤¿à¤–à¥‡à¤‚à¥¤",
         )
 
     # Shipment tracking
@@ -3025,11 +3324,11 @@ def customer_faq_reply(message, db=None):
         "my tracking", "shipment status", "where is my shipment",
         "where's my shipment", "where is my parcel", "where is my package",
         "where is shipment", "shipment enga", "enga irukku", "track pannu",
-        "track pannunga", "en shipment", "என் shipment எங்கே",
-        "என் பார்சல் எங்கே", "பார்சல் எங்கே", "எங்கே இருக்கிறது",
-        "shipment எங்கே", "இந்த shipment எங்கே", "எனது shipment",
-        "மற்றும் shipment", "मेरा shipment कहाँ", "मेरा पार्सल कहाँ",
-        "शिपमेंट कहाँ", "ट्रैक करें", "ट्रैक करना", "मेरी shipment",
+        "track pannunga", "en shipment", "à®Žà®©à¯ shipment à®Žà®™à¯à®•à¯‡",
+        "à®Žà®©à¯ à®ªà®¾à®°à¯à®šà®²à¯ à®Žà®™à¯à®•à¯‡", "à®ªà®¾à®°à¯à®šà®²à¯ à®Žà®™à¯à®•à¯‡", "à®Žà®™à¯à®•à¯‡ à®‡à®°à¯à®•à¯à®•à®¿à®±à®¤à¯",
+        "shipment à®Žà®™à¯à®•à¯‡", "à®‡à®¨à¯à®¤ shipment à®Žà®™à¯à®•à¯‡", "à®Žà®©à®¤à¯ shipment",
+        "à®®à®±à¯à®±à¯à®®à¯ shipment", "à¤®à¥‡à¤°à¤¾ shipment à¤•à¤¹à¤¾à¤", "à¤®à¥‡à¤°à¤¾ à¤ªà¤¾à¤°à¥à¤¸à¤² à¤•à¤¹à¤¾à¤",
+        "à¤¶à¤¿à¤ªà¤®à¥‡à¤‚à¤Ÿ à¤•à¤¹à¤¾à¤", "à¤Ÿà¥à¤°à¥ˆà¤• à¤•à¤°à¥‡à¤‚", "à¤Ÿà¥à¤°à¥ˆà¤• à¤•à¤°à¤¨à¤¾", "à¤®à¥‡à¤°à¥€ shipment",
     ])
 
     if tracking_intent or text.strip() in {"tracking", "track"}:
@@ -3038,17 +3337,17 @@ def customer_faq_reply(message, db=None):
         if not match:
             return answer(
                 "Please provide your Booking ID or Tracking Number. Example: SLX-20261121-0035",
-                "உங்கள் Booking ID அல்லது Tracking Number கொடுக்கவும். உதாரணம்: SLX-20261121-0035",
+                "à®‰à®™à¯à®•à®³à¯ Booking ID à®…à®²à¯à®²à®¤à¯ Tracking Number à®•à¯Šà®Ÿà¯à®•à¯à®•à®µà¯à®®à¯. à®‰à®¤à®¾à®°à®£à®®à¯: SLX-20261121-0035",
                 "Ungal Booking ID illa Tracking Number sollunga. Example: SLX-20261121-0035",
-                "कृपया अपना Booking ID या Tracking Number बताएं। उदाहरण: SLX-20261121-0035",
+                "à¤•à¥ƒà¤ªà¤¯à¤¾ à¤…à¤ªà¤¨à¤¾ Booking ID à¤¯à¤¾ Tracking Number à¤¬à¤¤à¤¾à¤à¤‚à¥¤ à¤‰à¤¦à¤¾à¤¹à¤°à¤£: SLX-20261121-0035",
             )
 
         if db is None:
             return answer(
                 "Shipment tracking is temporarily unavailable. Please try again later.",
-                "Shipment tracking தற்போது கிடைக்கவில்லை. தயவுசெய்து பிறகு முயற்சிக்கவும்.",
+                "Shipment tracking à®¤à®±à¯à®ªà¯‹à®¤à¯ à®•à®¿à®Ÿà¯ˆà®•à¯à®•à®µà®¿à®²à¯à®²à¯ˆ. à®¤à®¯à®µà¯à®šà¯†à®¯à¯à®¤à¯ à®ªà®¿à®±à®•à¯ à®®à¯à®¯à®±à¯à®šà®¿à®•à¯à®•à®µà¯à®®à¯.",
                 "Shipment tracking ippo temporarily available illa. Konjam neram kazhichu try pannunga.",
-                "Shipment tracking अभी उपलब्ध नहीं है। कृपया बाद में प्रयास करें।",
+                "Shipment tracking à¤…à¤­à¥€ à¤‰à¤ªà¤²à¤¬à¥à¤§ à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆà¥¤ à¤•à¥ƒà¤ªà¤¯à¤¾ à¤¬à¤¾à¤¦ à¤®à¥‡à¤‚ à¤ªà¥à¤°à¤¯à¤¾à¤¸ à¤•à¤°à¥‡à¤‚à¥¤",
             )
 
         tracking_id = match.group()
@@ -3062,9 +3361,9 @@ def customer_faq_reply(message, db=None):
         if not shipment:
             return answer(
                 f"Sorry, no shipment was found for Tracking ID: {tracking_id}. Please check your Booking ID and try again.",
-                f"மன்னிக்கவும், {tracking_id} என்ற Tracking ID-க்கு shipment கிடைக்கவில்லை. Booking ID-ஐ சரிபார்க்கவும்.",
+                f"à®®à®©à¯à®©à®¿à®•à¯à®•à®µà¯à®®à¯, {tracking_id} à®Žà®©à¯à®± Tracking ID-à®•à¯à®•à¯ shipment à®•à®¿à®Ÿà¯ˆà®•à¯à®•à®µà®¿à®²à¯à®²à¯ˆ. Booking ID-à® à®šà®°à®¿à®ªà®¾à®°à¯à®•à¯à®•à®µà¯à®®à¯.",
                 f"Sorry, {tracking_id} indha Tracking ID-ku shipment kidaikkala. Booking ID check pannitu try pannunga.",
-                f"क्षमा करें, {tracking_id} Tracking ID के लिए कोई shipment नहीं मिला। कृपया Booking ID जांचें।",
+                f"à¤•à¥à¤·à¤®à¤¾ à¤•à¤°à¥‡à¤‚, {tracking_id} Tracking ID à¤•à¥‡ à¤²à¤¿à¤ à¤•à¥‹à¤ˆ shipment à¤¨à¤¹à¥€à¤‚ à¤®à¤¿à¤²à¤¾à¥¤ à¤•à¥ƒà¤ªà¤¯à¤¾ Booking ID à¤œà¤¾à¤‚à¤šà¥‡à¤‚à¥¤",
             )
 
         booking_date = (
@@ -3082,18 +3381,18 @@ def customer_faq_reply(message, db=None):
             f"Tracking ID: {shipment.order_id}\nOrigin: {origin}\nDestination: {destination}\n"
             f"Shipment Status: {status}\nBooking Date: {booking_date}\n"
             f"Expected Delivery: {expected}\n\nThank you for choosing SMARTLOGIX.",
-            "உங்கள் shipment விவரங்கள்:\n\n"
-            f"Tracking ID: {shipment.order_id}\nதொடங்கும் இடம்: {origin}\nசேரும் இடம்: {destination}\n"
-            f"Shipment நிலை: {status}\nBooking தேதி: {booking_date}\n"
-            f"எதிர்பார்க்கப்படும் Delivery: {expected}\n\nSMARTLOGIX-ஐ தேர்ந்தெடுத்ததற்கு நன்றி.",
+            "à®‰à®™à¯à®•à®³à¯ shipment à®µà®¿à®µà®°à®™à¯à®•à®³à¯:\n\n"
+            f"Tracking ID: {shipment.order_id}\nà®¤à¯Šà®Ÿà®™à¯à®•à¯à®®à¯ à®‡à®Ÿà®®à¯: {origin}\nà®šà¯‡à®°à¯à®®à¯ à®‡à®Ÿà®®à¯: {destination}\n"
+            f"Shipment à®¨à®¿à®²à¯ˆ: {status}\nBooking à®¤à¯‡à®¤à®¿: {booking_date}\n"
+            f"à®Žà®¤à®¿à®°à¯à®ªà®¾à®°à¯à®•à¯à®•à®ªà¯à®ªà®Ÿà¯à®®à¯ Delivery: {expected}\n\nSMARTLOGIX-à® à®¤à¯‡à®°à¯à®¨à¯à®¤à¯†à®Ÿà¯à®¤à¯à®¤à®¤à®±à¯à®•à¯ à®¨à®©à¯à®±à®¿.",
             "Ungal shipment details:\n\n"
             f"Tracking ID: {shipment.order_id}\nOrigin: {origin}\nDestination: {destination}\n"
             f"Status: {status}\nBooking Date: {booking_date}\n"
             f"Expected Delivery: {expected}\n\nSMARTLOGIX choose pannadhukku nandri.",
-            "आपके shipment का विवरण:\n\n"
+            "à¤†à¤ªà¤•à¥‡ shipment à¤•à¤¾ à¤µà¤¿à¤µà¤°à¤£:\n\n"
             f"Tracking ID: {shipment.order_id}\nOrigin: {origin}\nDestination: {destination}\n"
             f"Shipment Status: {status}\nBooking Date: {booking_date}\n"
-            f"Expected Delivery: {expected}\n\nSMARTLOGIX चुनने के लिए धन्यवाद।",
+            f"Expected Delivery: {expected}\n\nSMARTLOGIX à¤šà¥à¤¨à¤¨à¥‡ à¤•à¥‡ à¤²à¤¿à¤ à¤§à¤¨à¥à¤¯à¤µà¤¾à¤¦à¥¤",
         )
 
     # Contact information
@@ -3104,29 +3403,29 @@ def customer_faq_reply(message, db=None):
         "mobile", "how can i contact", "reach you", "reach customer support",
         "contact customer care", "customer support", "customer care",
         "support contact", "need help", "need assistance", "how can i get help",
-        "தொடர்பு விவரம்", "தொடர்பு விவரங்கள்", "தொடர்பு விவரங்களை",
-        "தொடர்பு எண்", "மொபைல் எண்", "மின்னஞ்சல்",
-        "தொடர்பு கொள்ள", "எப்படி தொடர்பு கொள்வது",
+        "à®¤à¯Šà®Ÿà®°à¯à®ªà¯ à®µà®¿à®µà®°à®®à¯", "à®¤à¯Šà®Ÿà®°à¯à®ªà¯ à®µà®¿à®µà®°à®™à¯à®•à®³à¯", "à®¤à¯Šà®Ÿà®°à¯à®ªà¯ à®µà®¿à®µà®°à®™à¯à®•à®³à¯ˆ",
+        "à®¤à¯Šà®Ÿà®°à¯à®ªà¯ à®Žà®£à¯", "à®®à¯Šà®ªà¯ˆà®²à¯ à®Žà®£à¯", "à®®à®¿à®©à¯à®©à®žà¯à®šà®²à¯",
+        "à®¤à¯Šà®Ÿà®°à¯à®ªà¯ à®•à¯Šà®³à¯à®³", "à®Žà®ªà¯à®ªà®Ÿà®¿ à®¤à¯Šà®Ÿà®°à¯à®ªà¯ à®•à¯Šà®³à¯à®µà®¤à¯",
         "contact details sollu", "contact number sollunga",
-        "संपर्क विवरण", "संपर्क नंबर", "फोन नंबर", "ईमेल", "कैसे संपर्क",
+        "à¤¸à¤‚à¤ªà¤°à¥à¤• à¤µà¤¿à¤µà¤°à¤£", "à¤¸à¤‚à¤ªà¤°à¥à¤• à¤¨à¤‚à¤¬à¤°", "à¤«à¥‹à¤¨ à¤¨à¤‚à¤¬à¤°", "à¤ˆà¤®à¥‡à¤²", "à¤•à¥ˆà¤¸à¥‡ à¤¸à¤‚à¤ªà¤°à¥à¤•",
     ]):
         return answer(
             "SMARTLOGIX Customer Care contact details:\n"
             "Customer Care: SMARTLOGIX Customer Support Team\n"
             "Mobile 1: 8124011118\nMobile 2: 8685180378\n"
             "Email: SMARTLOGIXAICUSTOMERSUPPORT@GMAIL.COM",
-            "SMARTLOGIX Customer Care தொடர்பு விவரங்கள்:\n"
+            "SMARTLOGIX Customer Care à®¤à¯Šà®Ÿà®°à¯à®ªà¯ à®µà®¿à®µà®°à®™à¯à®•à®³à¯:\n"
             "Customer Care: SMARTLOGIX Customer Support Team\n"
-            "மொபைல் 1: 8124011118\nமொபைல் 2: 8685180378\n"
-            "மின்னஞ்சல்: SMARTLOGIXAICUSTOMERSUPPORT@GMAIL.COM",
+            "à®®à¯Šà®ªà¯ˆà®²à¯ 1: 8124011118\nà®®à¯Šà®ªà¯ˆà®²à¯ 2: 8685180378\n"
+            "à®®à®¿à®©à¯à®©à®žà¯à®šà®²à¯: SMARTLOGIXAICUSTOMERSUPPORT@GMAIL.COM",
             "SMARTLOGIX Customer Care contact details:\n"
             "Customer Care: SMARTLOGIX Customer Support Team\n"
             "Mobile 1: 8124011118\nMobile 2: 8685180378\n"
             "Email: SMARTLOGIXAICUSTOMERSUPPORT@GMAIL.COM",
-            "SMARTLOGIX Customer Care संपर्क विवरण:\n"
+            "SMARTLOGIX Customer Care à¤¸à¤‚à¤ªà¤°à¥à¤• à¤µà¤¿à¤µà¤°à¤£:\n"
             "Customer Care: SMARTLOGIX Customer Support Team\n"
-            "मोबाइल 1: 8124011118\nमोबाइल 2: 8685180378\n"
-            "ईमेल: SMARTLOGIXAICUSTOMERSUPPORT@GMAIL.COM",
+            "à¤®à¥‹à¤¬à¤¾à¤‡à¤² 1: 8124011118\nà¤®à¥‹à¤¬à¤¾à¤‡à¤² 2: 8685180378\n"
+            "à¤ˆà¤®à¥‡à¤²: SMARTLOGIXAICUSTOMERSUPPORT@GMAIL.COM",
         )
 
     # Company / About
@@ -3134,16 +3433,16 @@ def customer_faq_reply(message, db=None):
         "what is smartlogix", "about smartlogix", "about your company",
         "tell me about smartlogix", "company details", "company information",
         "who are you", "what is this platform", "tell me about the company",
-        "smartlogix ai என்றால்", "smartlogix பற்றி", "நிறுவன விவரம்",
-        "நிறுவனம் பற்றி", "நிறுவனத்தைப் பற்றி", "ஸ்மார்ட்லாஜிக்ஸ் பற்றி",
-        "smartlogix kya hai", "smartlogix के बारे में", "कंपनी की जानकारी",
+        "smartlogix ai à®Žà®©à¯à®±à®¾à®²à¯", "smartlogix à®ªà®±à¯à®±à®¿", "à®¨à®¿à®±à¯à®µà®© à®µà®¿à®µà®°à®®à¯",
+        "à®¨à®¿à®±à¯à®µà®©à®®à¯ à®ªà®±à¯à®±à®¿", "à®¨à®¿à®±à¯à®µà®©à®¤à¯à®¤à¯ˆà®ªà¯ à®ªà®±à¯à®±à®¿", "à®¸à¯à®®à®¾à®°à¯à®Ÿà¯à®²à®¾à®œà®¿à®•à¯à®¸à¯ à®ªà®±à¯à®±à®¿",
+        "smartlogix kya hai", "smartlogix à¤•à¥‡ à¤¬à¤¾à¤°à¥‡ à¤®à¥‡à¤‚", "à¤•à¤‚à¤ªà¤¨à¥€ à¤•à¥€ à¤œà¤¾à¤¨à¤•à¤¾à¤°à¥€",
         "company pathi", "smartlogix pathi", "neenga yaru",
     ]):
         return answer(
             "SMARTLOGIX is a digital shipping and logistics management platform. It brings shipment booking, transportation services and delivery visibility together, helping customers manage shipping more simply and transparently.",
-            "SMARTLOGIX என்பது digital shipping மற்றும் logistics management platform. Shipment booking, transportation services மற்றும் delivery tracking visibility ஆகியவற்றை ஒரே தளத்தில் வழங்கி logistics செயல்முறைகளை எளிதாக்குகிறது.",
+            "SMARTLOGIX à®Žà®©à¯à®ªà®¤à¯ digital shipping à®®à®±à¯à®±à¯à®®à¯ logistics management platform. Shipment booking, transportation services à®®à®±à¯à®±à¯à®®à¯ delivery tracking visibility à®†à®•à®¿à®¯à®µà®±à¯à®±à¯ˆ à®’à®°à¯‡ à®¤à®³à®¤à¯à®¤à®¿à®²à¯ à®µà®´à®™à¯à®•à®¿ logistics à®šà¯†à®¯à®²à¯à®®à¯à®±à¯ˆà®•à®³à¯ˆ à®Žà®³à®¿à®¤à®¾à®•à¯à®•à¯à®•à®¿à®±à®¤à¯.",
             "SMARTLOGIX oru digital shipping and logistics management platform. Shipment booking, transportation services, delivery tracking ellathayum ore platform-la manage panna help pannum.",
-            "SMARTLOGIX एक digital shipping और logistics management platform है। यह shipment booking, transportation services और delivery visibility को एक ही platform पर जोड़कर logistics को आसान बनाता है।",
+            "SMARTLOGIX à¤à¤• digital shipping à¤”à¤° logistics management platform à¤¹à¥ˆà¥¤ à¤¯à¤¹ shipment booking, transportation services à¤”à¤° delivery visibility à¤•à¥‹ à¤à¤• à¤¹à¥€ platform à¤ªà¤° à¤œà¥‹à¤¡à¤¼à¤•à¤° logistics à¤•à¥‹ à¤†à¤¸à¤¾à¤¨ à¤¬à¤¨à¤¾à¤¤à¤¾ à¤¹à¥ˆà¥¤",
         )
 
     # Shipping services
@@ -3151,265 +3450,265 @@ def customer_faq_reply(message, db=None):
         "shipping services", "what services", "services do you provide",
         "what services do you offer", "list services", "all services",
         "enna shipping services", "shipping services enna", "enna services provide",
-        "என்ன shipping services", "என்ன சேவைகள்", "என்னென்ன சேவைகள்",
-        "சேவைகள் என்ன", "சேவைகளின் பட்டியல்",
-        "कौन-कौन सी shipping services", "कौन-कौन सी सेवाएं",
-        "क्या सेवाएं देते हैं", "सभी सेवाएं",
+        "à®Žà®©à¯à®© shipping services", "à®Žà®©à¯à®© à®šà¯‡à®µà¯ˆà®•à®³à¯", "à®Žà®©à¯à®©à¯†à®©à¯à®© à®šà¯‡à®µà¯ˆà®•à®³à¯",
+        "à®šà¯‡à®µà¯ˆà®•à®³à¯ à®Žà®©à¯à®©", "à®šà¯‡à®µà¯ˆà®•à®³à®¿à®©à¯ à®ªà®Ÿà¯à®Ÿà®¿à®¯à®²à¯",
+        "à¤•à¥Œà¤¨-à¤•à¥Œà¤¨ à¤¸à¥€ shipping services", "à¤•à¥Œà¤¨-à¤•à¥Œà¤¨ à¤¸à¥€ à¤¸à¥‡à¤µà¤¾à¤à¤‚",
+        "à¤•à¥à¤¯à¤¾ à¤¸à¥‡à¤µà¤¾à¤à¤‚ à¤¦à¥‡à¤¤à¥‡ à¤¹à¥ˆà¤‚", "à¤¸à¤­à¥€ à¤¸à¥‡à¤µà¤¾à¤à¤‚",
     ])
 
     if service_intent:
         return answer(
             "SMARTLOGIX services:\n"
-            "1. Surface Cargo – domestic road transportation across India.\n"
-            "2. Air Cargo – air freight for urgent and time-sensitive deliveries.\n"
-            "3. Ocean Freight – international cargo movement through sea routes.\n"
-            "4. Express Delivery – quick and priority delivery.\n"
-            "5. FTL / PTL / LTL – full truckload and part-load transportation.\n"
-            "6. Door-to-Door – pickup and delivery from origin to destination.\n"
-            "7. B2B / B2C Logistics – logistics support for businesses and individuals.\n"
-            "8. Reverse Logistics – returns and reverse supply chain movement.",
-            "SMARTLOGIX வழங்கும் 8 முக்கிய சேவைகள்:\n"
-            "1. Surface Cargo – இந்தியாவுக்குள் சாலை வழி சரக்கு போக்குவரத்து.\n"
-            "2. Air Cargo – அவசர மற்றும் விரைவான விமான சரக்கு சேவை.\n"
-            "3. Ocean Freight – கடல் வழியாக சர்வதேச சரக்கு போக்குவரத்து.\n"
-            "4. Express Delivery – விரைவான மற்றும் முன்னுரிமை delivery.\n"
-            "5. FTL / PTL / LTL – முழு truckload மற்றும் பகுதி சரக்கு போக்குவரத்து.\n"
-            "6. Door-to-Door – தொடக்க இடத்திலிருந்து destination வரை pickup மற்றும் delivery.\n"
-            "7. B2B / B2C Logistics – நிறுவனங்கள் மற்றும் தனிநபர்களுக்கான logistics.\n"
-            "8. Reverse Logistics – return shipment மற்றும் reverse supply chain சேவை.",
+            "1. Surface Cargo â€“ domestic road transportation across India.\n"
+            "2. Air Cargo â€“ air freight for urgent and time-sensitive deliveries.\n"
+            "3. Ocean Freight â€“ international cargo movement through sea routes.\n"
+            "4. Express Delivery â€“ quick and priority delivery.\n"
+            "5. FTL / PTL / LTL â€“ full truckload and part-load transportation.\n"
+            "6. Door-to-Door â€“ pickup and delivery from origin to destination.\n"
+            "7. B2B / B2C Logistics â€“ logistics support for businesses and individuals.\n"
+            "8. Reverse Logistics â€“ returns and reverse supply chain movement.",
+            "SMARTLOGIX à®µà®´à®™à¯à®•à¯à®®à¯ 8 à®®à¯à®•à¯à®•à®¿à®¯ à®šà¯‡à®µà¯ˆà®•à®³à¯:\n"
+            "1. Surface Cargo â€“ à®‡à®¨à¯à®¤à®¿à®¯à®¾à®µà¯à®•à¯à®•à¯à®³à¯ à®šà®¾à®²à¯ˆ à®µà®´à®¿ à®šà®°à®•à¯à®•à¯ à®ªà¯‹à®•à¯à®•à¯à®µà®°à®¤à¯à®¤à¯.\n"
+            "2. Air Cargo â€“ à®…à®µà®šà®° à®®à®±à¯à®±à¯à®®à¯ à®µà®¿à®°à¯ˆà®µà®¾à®© à®µà®¿à®®à®¾à®© à®šà®°à®•à¯à®•à¯ à®šà¯‡à®µà¯ˆ.\n"
+            "3. Ocean Freight â€“ à®•à®Ÿà®²à¯ à®µà®´à®¿à®¯à®¾à®• à®šà®°à¯à®µà®¤à¯‡à®š à®šà®°à®•à¯à®•à¯ à®ªà¯‹à®•à¯à®•à¯à®µà®°à®¤à¯à®¤à¯.\n"
+            "4. Express Delivery â€“ à®µà®¿à®°à¯ˆà®µà®¾à®© à®®à®±à¯à®±à¯à®®à¯ à®®à¯à®©à¯à®©à¯à®°à®¿à®®à¯ˆ delivery.\n"
+            "5. FTL / PTL / LTL â€“ à®®à¯à®´à¯ truckload à®®à®±à¯à®±à¯à®®à¯ à®ªà®•à¯à®¤à®¿ à®šà®°à®•à¯à®•à¯ à®ªà¯‹à®•à¯à®•à¯à®µà®°à®¤à¯à®¤à¯.\n"
+            "6. Door-to-Door â€“ à®¤à¯Šà®Ÿà®•à¯à®• à®‡à®Ÿà®¤à¯à®¤à®¿à®²à®¿à®°à¯à®¨à¯à®¤à¯ destination à®µà®°à¯ˆ pickup à®®à®±à¯à®±à¯à®®à¯ delivery.\n"
+            "7. B2B / B2C Logistics â€“ à®¨à®¿à®±à¯à®µà®©à®™à¯à®•à®³à¯ à®®à®±à¯à®±à¯à®®à¯ à®¤à®©à®¿à®¨à®ªà®°à¯à®•à®³à¯à®•à¯à®•à®¾à®© logistics.\n"
+            "8. Reverse Logistics â€“ return shipment à®®à®±à¯à®±à¯à®®à¯ reverse supply chain à®šà¯‡à®µà¯ˆ.",
             "SMARTLOGIX provide panra 8 services:\n"
-            "1. Surface Cargo – India full-ah road transport.\n"
-            "2. Air Cargo – urgent delivery-ku air freight.\n"
-            "3. Ocean Freight – sea route moolama international cargo.\n"
-            "4. Express Delivery – fast and priority delivery.\n"
-            "5. FTL / PTL / LTL – full truckload and part-load transport.\n"
-            "6. Door-to-Door – origin-la pickup panni destination-ku delivery.\n"
-            "7. B2B / B2C Logistics – business and individual customer logistics.\n"
-            "8. Reverse Logistics – return shipment services.",
-            "SMARTLOGIX की 8 मुख्य सेवाएं:\n"
-            "1. Surface Cargo – भारत में सड़क मार्ग से माल परिवहन।\n"
-            "2. Air Cargo – जरूरी और समय-संवेदनशील डिलीवरी के लिए हवाई माल सेवा।\n"
-            "3. Ocean Freight – समुद्री मार्ग से अंतरराष्ट्रीय माल परिवहन।\n"
-            "4. Express Delivery – तेज और प्राथमिकता वाली डिलीवरी।\n"
-            "5. FTL / PTL / LTL – पूर्ण ट्रकलोड और आंशिक माल परिवहन।\n"
-            "6. Door-to-Door – pickup से destination तक delivery।\n"
-            "7. B2B / B2C Logistics – व्यवसायों और व्यक्तियों के लिए logistics।\n"
-            "8. Reverse Logistics – return shipment और reverse supply chain सेवा।",
+            "1. Surface Cargo â€“ India full-ah road transport.\n"
+            "2. Air Cargo â€“ urgent delivery-ku air freight.\n"
+            "3. Ocean Freight â€“ sea route moolama international cargo.\n"
+            "4. Express Delivery â€“ fast and priority delivery.\n"
+            "5. FTL / PTL / LTL â€“ full truckload and part-load transport.\n"
+            "6. Door-to-Door â€“ origin-la pickup panni destination-ku delivery.\n"
+            "7. B2B / B2C Logistics â€“ business and individual customer logistics.\n"
+            "8. Reverse Logistics â€“ return shipment services.",
+            "SMARTLOGIX à¤•à¥€ 8 à¤®à¥à¤–à¥à¤¯ à¤¸à¥‡à¤µà¤¾à¤à¤‚:\n"
+            "1. Surface Cargo â€“ à¤­à¤¾à¤°à¤¤ à¤®à¥‡à¤‚ à¤¸à¤¡à¤¼à¤• à¤®à¤¾à¤°à¥à¤— à¤¸à¥‡ à¤®à¤¾à¤² à¤ªà¤°à¤¿à¤µà¤¹à¤¨à¥¤\n"
+            "2. Air Cargo â€“ à¤œà¤°à¥‚à¤°à¥€ à¤”à¤° à¤¸à¤®à¤¯-à¤¸à¤‚à¤µà¥‡à¤¦à¤¨à¤¶à¥€à¤² à¤¡à¤¿à¤²à¥€à¤µà¤°à¥€ à¤•à¥‡ à¤²à¤¿à¤ à¤¹à¤µà¤¾à¤ˆ à¤®à¤¾à¤² à¤¸à¥‡à¤µà¤¾à¥¤\n"
+            "3. Ocean Freight â€“ à¤¸à¤®à¥à¤¦à¥à¤°à¥€ à¤®à¤¾à¤°à¥à¤— à¤¸à¥‡ à¤…à¤‚à¤¤à¤°à¤°à¤¾à¤·à¥à¤Ÿà¥à¤°à¥€à¤¯ à¤®à¤¾à¤² à¤ªà¤°à¤¿à¤µà¤¹à¤¨à¥¤\n"
+            "4. Express Delivery â€“ à¤¤à¥‡à¤œ à¤”à¤° à¤ªà¥à¤°à¤¾à¤¥à¤®à¤¿à¤•à¤¤à¤¾ à¤µà¤¾à¤²à¥€ à¤¡à¤¿à¤²à¥€à¤µà¤°à¥€à¥¤\n"
+            "5. FTL / PTL / LTL â€“ à¤ªà¥‚à¤°à¥à¤£ à¤Ÿà¥à¤°à¤•à¤²à¥‹à¤¡ à¤”à¤° à¤†à¤‚à¤¶à¤¿à¤• à¤®à¤¾à¤² à¤ªà¤°à¤¿à¤µà¤¹à¤¨à¥¤\n"
+            "6. Door-to-Door â€“ pickup à¤¸à¥‡ destination à¤¤à¤• deliveryà¥¤\n"
+            "7. B2B / B2C Logistics â€“ à¤µà¥à¤¯à¤µà¤¸à¤¾à¤¯à¥‹à¤‚ à¤”à¤° à¤µà¥à¤¯à¤•à¥à¤¤à¤¿à¤¯à¥‹à¤‚ à¤•à¥‡ à¤²à¤¿à¤ logisticsà¥¤\n"
+            "8. Reverse Logistics â€“ return shipment à¤”à¤° reverse supply chain à¤¸à¥‡à¤µà¤¾à¥¤",
         )
 
     # Individual services
-    if contains_any(text, ["surface cargo", "road cargo", "road transport", "தரைவழி சரக்கு", "सड़क परिवहन"]):
+    if contains_any(text, ["surface cargo", "road cargo", "road transport", "à®¤à®°à¯ˆà®µà®´à®¿ à®šà®°à®•à¯à®•à¯", "à¤¸à¤¡à¤¼à¤• à¤ªà¤°à¤¿à¤µà¤¹à¤¨"]):
         return answer(
             "Surface Cargo provides dependable road transportation for domestic shipments across India.",
-            "Surface Cargo என்பது இந்தியாவுக்குள் உள்நாட்டு சரக்குகளுக்கான நம்பகமான சாலை போக்குவரத்து சேவை.",
+            "Surface Cargo à®Žà®©à¯à®ªà®¤à¯ à®‡à®¨à¯à®¤à®¿à®¯à®¾à®µà¯à®•à¯à®•à¯à®³à¯ à®‰à®³à¯à®¨à®¾à®Ÿà¯à®Ÿà¯ à®šà®°à®•à¯à®•à¯à®•à®³à¯à®•à¯à®•à®¾à®© à®¨à®®à¯à®ªà®•à®®à®¾à®© à®šà®¾à®²à¯ˆ à®ªà¯‹à®•à¯à®•à¯à®µà®°à®¤à¯à®¤à¯ à®šà¯‡à®µà¯ˆ.",
             "Surface Cargo India-kulla domestic shipment-ku road transport service.",
-            "Surface Cargo भारत में घरेलू shipments के लिए सड़क परिवहन सेवा.",
+            "Surface Cargo à¤­à¤¾à¤°à¤¤ à¤®à¥‡à¤‚ à¤˜à¤°à¥‡à¤²à¥‚ shipments à¤•à¥‡ à¤²à¤¿à¤ à¤¸à¤¡à¤¼à¤• à¤ªà¤°à¤¿à¤µà¤¹à¤¨ à¤¸à¥‡à¤µà¤¾.",
         )
 
-    if contains_any(text, ["air cargo", "air freight", "விமான சரக்கு", "हवाई माल"]):
+    if contains_any(text, ["air cargo", "air freight", "à®µà®¿à®®à®¾à®© à®šà®°à®•à¯à®•à¯", "à¤¹à¤µà¤¾à¤ˆ à¤®à¤¾à¤²"]):
         return answer(
             "Air Cargo provides air freight solutions for urgent and time-sensitive deliveries.",
-            "Air Cargo என்பது அவசர மற்றும் நேரம் முக்கியமான delivery-களுக்கான விமான சரக்கு சேவை.",
+            "Air Cargo à®Žà®©à¯à®ªà®¤à¯ à®…à®µà®šà®° à®®à®±à¯à®±à¯à®®à¯ à®¨à¯‡à®°à®®à¯ à®®à¯à®•à¯à®•à®¿à®¯à®®à®¾à®© delivery-à®•à®³à¯à®•à¯à®•à®¾à®© à®µà®¿à®®à®¾à®© à®šà®°à®•à¯à®•à¯ à®šà¯‡à®µà¯ˆ.",
             "Air Cargo urgent and time-sensitive delivery-ku airplane moolama shipping service.",
-            "Air Cargo जरूरी और समय-संवेदनशील deliveries के लिए हवाई माल सेवा है.",
+            "Air Cargo à¤œà¤°à¥‚à¤°à¥€ à¤”à¤° à¤¸à¤®à¤¯-à¤¸à¤‚à¤µà¥‡à¤¦à¤¨à¤¶à¥€à¤² deliveries à¤•à¥‡ à¤²à¤¿à¤ à¤¹à¤µà¤¾à¤ˆ à¤®à¤¾à¤² à¤¸à¥‡à¤µà¤¾ à¤¹à¥ˆ.",
         )
 
-    if contains_any(text, ["ocean freight", "sea freight", "ship by sea", "கடல் சரக்கு", "समुद्री माल"]):
+    if contains_any(text, ["ocean freight", "sea freight", "ship by sea", "à®•à®Ÿà®²à¯ à®šà®°à®•à¯à®•à¯", "à¤¸à¤®à¥à¤¦à¥à¤°à¥€ à¤®à¤¾à¤²"]):
         return answer(
             "Ocean Freight supports international cargo movement through sea routes and port connections.",
-            "Ocean Freight கடல் வழிகள் மற்றும் துறைமுக இணைப்புகள் மூலம் சர்வதேச சரக்கு போக்குவரத்தை ஆதரிக்கிறது.",
+            "Ocean Freight à®•à®Ÿà®²à¯ à®µà®´à®¿à®•à®³à¯ à®®à®±à¯à®±à¯à®®à¯ à®¤à¯à®±à¯ˆà®®à¯à®• à®‡à®£à¯ˆà®ªà¯à®ªà¯à®•à®³à¯ à®®à¯‚à®²à®®à¯ à®šà®°à¯à®µà®¤à¯‡à®š à®šà®°à®•à¯à®•à¯ à®ªà¯‹à®•à¯à®•à¯à®µà®°à®¤à¯à®¤à¯ˆ à®†à®¤à®°à®¿à®•à¯à®•à®¿à®±à®¤à¯.",
             "Ocean Freight sea route and port connections moolama international cargo move pannum.",
-            "Ocean Freight समुद्री मार्गों और port connections के जरिए अंतरराष्ट्रीय माल परिवहन करता है.",
+            "Ocean Freight à¤¸à¤®à¥à¤¦à¥à¤°à¥€ à¤®à¤¾à¤°à¥à¤—à¥‹à¤‚ à¤”à¤° port connections à¤•à¥‡ à¤œà¤°à¤¿à¤ à¤…à¤‚à¤¤à¤°à¤°à¤¾à¤·à¥à¤Ÿà¥à¤°à¥€à¤¯ à¤®à¤¾à¤² à¤ªà¤°à¤¿à¤µà¤¹à¤¨ à¤•à¤°à¤¤à¤¾ à¤¹à¥ˆ.",
         )
 
-    if contains_any(text, ["express delivery", "express shipping", "விரைவு டெலிவரி", "एक्सप्रेस डिलीवरी"]):
+    if contains_any(text, ["express delivery", "express shipping", "à®µà®¿à®°à¯ˆà®µà¯ à®Ÿà¯†à®²à®¿à®µà®°à®¿", "à¤à¤•à¥à¤¸à¤ªà¥à¤°à¥‡à¤¸ à¤¡à¤¿à¤²à¥€à¤µà¤°à¥€"]):
         return answer(
             "Express Delivery is intended for quick and priority delivery requirements.",
-            "Express Delivery என்பது விரைவான மற்றும் முன்னுரிமை delivery தேவைகளுக்கான சேவை.",
+            "Express Delivery à®Žà®©à¯à®ªà®¤à¯ à®µà®¿à®°à¯ˆà®µà®¾à®© à®®à®±à¯à®±à¯à®®à¯ à®®à¯à®©à¯à®©à¯à®°à®¿à®®à¯ˆ delivery à®¤à¯‡à®µà¯ˆà®•à®³à¯à®•à¯à®•à®¾à®© à®šà¯‡à®µà¯ˆ.",
             "Express Delivery quick and priority delivery-ku use aagum.",
-            "Express Delivery तेज और प्राथमिकता वाली delivery जरूरतों के लिए है.",
+            "Express Delivery à¤¤à¥‡à¤œ à¤”à¤° à¤ªà¥à¤°à¤¾à¤¥à¤®à¤¿à¤•à¤¤à¤¾ à¤µà¤¾à¤²à¥€ delivery à¤œà¤°à¥‚à¤°à¤¤à¥‹à¤‚ à¤•à¥‡ à¤²à¤¿à¤ à¤¹à¥ˆ.",
         )
 
-    if contains_any(text, ["door to door", "door-to-door", "வீட்டிலிருந்து", "डोर टू डोर"]):
+    if contains_any(text, ["door to door", "door-to-door", "à®µà¯€à®Ÿà¯à®Ÿà®¿à®²à®¿à®°à¯à®¨à¯à®¤à¯", "à¤¡à¥‹à¤° à¤Ÿà¥‚ à¤¡à¥‹à¤°"]):
         return answer(
             "Door-to-Door Logistics offers pickup and delivery from the shipment origin to its destination.",
-            "Door-to-Door Logistics என்பது shipment தொடங்கும் இடத்திலிருந்து destination வரை pickup மற்றும் delivery சேவை.",
+            "Door-to-Door Logistics à®Žà®©à¯à®ªà®¤à¯ shipment à®¤à¯Šà®Ÿà®™à¯à®•à¯à®®à¯ à®‡à®Ÿà®¤à¯à®¤à®¿à®²à®¿à®°à¯à®¨à¯à®¤à¯ destination à®µà®°à¯ˆ pickup à®®à®±à¯à®±à¯à®®à¯ delivery à®šà¯‡à®µà¯ˆ.",
             "Door-to-Door-na shipment origin-la pickup panni destination varaikkum deliver pannuvanga.",
-            "Door-to-Door Logistics में shipment के origin से destination तक pickup और delivery शामिल है.",
+            "Door-to-Door Logistics à¤®à¥‡à¤‚ shipment à¤•à¥‡ origin à¤¸à¥‡ destination à¤¤à¤• pickup à¤”à¤° delivery à¤¶à¤¾à¤®à¤¿à¤² à¤¹à¥ˆ.",
         )
 
-    if contains_any(text, ["b2b", "b2c", "business logistics", "வணிக logistics", "व्यापार logistics"]):
+    if contains_any(text, ["b2b", "b2c", "business logistics", "à®µà®£à®¿à®• logistics", "à¤µà¥à¤¯à¤¾à¤ªà¤¾à¤° logistics"]):
         return answer(
             "B2B / B2C Logistics supports business-to-business and business-to-consumer shipping requirements.",
-            "B2B / B2C Logistics என்பது நிறுவனங்களுக்கு இடையிலான மற்றும் நிறுவனத்திலிருந்து வாடிக்கையாளருக்கான shipping தேவைகளை ஆதரிக்கிறது.",
+            "B2B / B2C Logistics à®Žà®©à¯à®ªà®¤à¯ à®¨à®¿à®±à¯à®µà®©à®™à¯à®•à®³à¯à®•à¯à®•à¯ à®‡à®Ÿà¯ˆà®¯à®¿à®²à®¾à®© à®®à®±à¯à®±à¯à®®à¯ à®¨à®¿à®±à¯à®µà®©à®¤à¯à®¤à®¿à®²à®¿à®°à¯à®¨à¯à®¤à¯ à®µà®¾à®Ÿà®¿à®•à¯à®•à¯ˆà®¯à®¾à®³à®°à¯à®•à¯à®•à®¾à®© shipping à®¤à¯‡à®µà¯ˆà®•à®³à¯ˆ à®†à®¤à®°à®¿à®•à¯à®•à®¿à®±à®¤à¯.",
             "B2B / B2C Logistics business-to-business and business-to-customer shipping-ku support pannum.",
-            "B2B / B2C Logistics व्यवसायों के बीच और व्यवसाय से ग्राहक तक shipping जरूरतों को support करता है.",
+            "B2B / B2C Logistics à¤µà¥à¤¯à¤µà¤¸à¤¾à¤¯à¥‹à¤‚ à¤•à¥‡ à¤¬à¥€à¤š à¤”à¤° à¤µà¥à¤¯à¤µà¤¸à¤¾à¤¯ à¤¸à¥‡ à¤—à¥à¤°à¤¾à¤¹à¤• à¤¤à¤• shipping à¤œà¤°à¥‚à¤°à¤¤à¥‹à¤‚ à¤•à¥‹ support à¤•à¤°à¤¤à¤¾ à¤¹à¥ˆ.",
         )
 
-    if contains_any(text, ["reverse logistics", "return shipment", "product return", "திரும்ப அனுப்ப", "ரிவர்ஸ் லாஜிஸ்டிக்ஸ்", "रिवर्स लॉजिस्टिक्स"]):
+    if contains_any(text, ["reverse logistics", "return shipment", "product return", "à®¤à®¿à®°à¯à®®à¯à®ª à®…à®©à¯à®ªà¯à®ª", "à®°à®¿à®µà®°à¯à®¸à¯ à®²à®¾à®œà®¿à®¸à¯à®Ÿà®¿à®•à¯à®¸à¯", "à¤°à¤¿à¤µà¤°à¥à¤¸ à¤²à¥‰à¤œà¤¿à¤¸à¥à¤Ÿà¤¿à¤•à¥à¤¸"]):
         return answer(
             "Reverse Logistics supports return shipments and reverse supply chain movement.",
-            "Reverse Logistics என்பது return shipment மற்றும் reverse supply chain செயல்முறைகளுக்கான சேவை.",
+            "Reverse Logistics à®Žà®©à¯à®ªà®¤à¯ return shipment à®®à®±à¯à®±à¯à®®à¯ reverse supply chain à®šà¯†à®¯à®²à¯à®®à¯à®±à¯ˆà®•à®³à¯à®•à¯à®•à®¾à®© à®šà¯‡à®µà¯ˆ.",
             "Reverse Logistics return shipment and goods thirumba anuppura process-ku support pannum.",
-            "Reverse Logistics return shipments और reverse supply chain movement को support करता है.",
+            "Reverse Logistics return shipments à¤”à¤° reverse supply chain movement à¤•à¥‹ support à¤•à¤°à¤¤à¤¾ à¤¹à¥ˆ.",
         )
 
     # International shipping
     if contains_any(text, [
         "international shipping", "ship internationally", "international freight",
         "international delivery", "foreign country shipping",
-        "வெளிநாட்டு shipping", "வெளிநாட்டுக்கு அனுப்ப", "சர்வதேச shipping",
-        "international shipping irukka", "विदेश में सामान भेजना", "अंतरराष्ट्रीय शिपिंग",
+        "à®µà¯†à®³à®¿à®¨à®¾à®Ÿà¯à®Ÿà¯ shipping", "à®µà¯†à®³à®¿à®¨à®¾à®Ÿà¯à®Ÿà¯à®•à¯à®•à¯ à®…à®©à¯à®ªà¯à®ª", "à®šà®°à¯à®µà®¤à¯‡à®š shipping",
+        "international shipping irukka", "à¤µà¤¿à¤¦à¥‡à¤¶ à¤®à¥‡à¤‚ à¤¸à¤¾à¤®à¤¾à¤¨ à¤­à¥‡à¤œà¤¨à¤¾", "à¤…à¤‚à¤¤à¤°à¤°à¤¾à¤·à¥à¤Ÿà¥à¤°à¥€à¤¯ à¤¶à¤¿à¤ªà¤¿à¤‚à¤—",
     ]):
         return answer(
             "SMARTLOGIX website describes international cargo movement through Ocean Freight. Air Cargo is also listed for urgent air-freight requirements. Please contact Customer Care to confirm a specific country, route and service availability.",
-            "SMARTLOGIX website-ல் Ocean Freight மூலம் சர்வதேச சரக்கு போக்குவரத்து குறிப்பிடப்பட்டுள்ளது. அவசர விமான சரக்குகளுக்கு Air Cargo சேவையும் உள்ளது. குறிப்பிட்ட நாடு மற்றும் route-க்கான சேவை கிடைப்பதை Customer Care மூலம் உறுதிப்படுத்தவும்.",
+            "SMARTLOGIX website-à®²à¯ Ocean Freight à®®à¯‚à®²à®®à¯ à®šà®°à¯à®µà®¤à¯‡à®š à®šà®°à®•à¯à®•à¯ à®ªà¯‹à®•à¯à®•à¯à®µà®°à®¤à¯à®¤à¯ à®•à¯à®±à®¿à®ªà¯à®ªà®¿à®Ÿà®ªà¯à®ªà®Ÿà¯à®Ÿà¯à®³à¯à®³à®¤à¯. à®…à®µà®šà®° à®µà®¿à®®à®¾à®© à®šà®°à®•à¯à®•à¯à®•à®³à¯à®•à¯à®•à¯ Air Cargo à®šà¯‡à®µà¯ˆà®¯à¯à®®à¯ à®‰à®³à¯à®³à®¤à¯. à®•à¯à®±à®¿à®ªà¯à®ªà®¿à®Ÿà¯à®Ÿ à®¨à®¾à®Ÿà¯ à®®à®±à¯à®±à¯à®®à¯ route-à®•à¯à®•à®¾à®© à®šà¯‡à®µà¯ˆ à®•à®¿à®Ÿà¯ˆà®ªà¯à®ªà®¤à¯ˆ Customer Care à®®à¯‚à®²à®®à¯ à®‰à®±à¯à®¤à®¿à®ªà¯à®ªà®Ÿà¯à®¤à¯à®¤à®µà¯à®®à¯.",
             "SMARTLOGIX website-la Ocean Freight moolama international cargo movement support panranga; urgent shipment-ku Air Cargo-um irukku. Specific country and route available-ah nu Customer Care-kitta confirm pannunga.",
-            "SMARTLOGIX website पर Ocean Freight के जरिए अंतरराष्ट्रीय माल परिवहन दिया गया है। जरूरी air freight के लिए Air Cargo भी listed है। किसी खास देश और route की उपलब्धता Customer Care से confirm करें।",
+            "SMARTLOGIX website à¤ªà¤° Ocean Freight à¤•à¥‡ à¤œà¤°à¤¿à¤ à¤…à¤‚à¤¤à¤°à¤°à¤¾à¤·à¥à¤Ÿà¥à¤°à¥€à¤¯ à¤®à¤¾à¤² à¤ªà¤°à¤¿à¤µà¤¹à¤¨ à¤¦à¤¿à¤¯à¤¾ à¤—à¤¯à¤¾ à¤¹à¥ˆà¥¤ à¤œà¤°à¥‚à¤°à¥€ air freight à¤•à¥‡ à¤²à¤¿à¤ Air Cargo à¤­à¥€ listed à¤¹à¥ˆà¥¤ à¤•à¤¿à¤¸à¥€ à¤–à¤¾à¤¸ à¤¦à¥‡à¤¶ à¤”à¤° route à¤•à¥€ à¤‰à¤ªà¤²à¤¬à¥à¤§à¤¤à¤¾ Customer Care à¤¸à¥‡ confirm à¤•à¤°à¥‡à¤‚à¥¤",
         )
 
     # Global network
     if contains_any(text, [
         "global network", "network", "transport modes", "multi modal",
-        "air ocean land", "global routes", "உலகளாவிய வலையமைப்பு",
-        "போக்குவரத்து வழிகள்", "वैश्विक नेटवर्क", "परिवहन के तरीके",
+        "air ocean land", "global routes", "à®‰à®²à®•à®³à®¾à®µà®¿à®¯ à®µà®²à¯ˆà®¯à®®à¯ˆà®ªà¯à®ªà¯",
+        "à®ªà¯‹à®•à¯à®•à¯à®µà®°à®¤à¯à®¤à¯ à®µà®´à®¿à®•à®³à¯", "à¤µà¥ˆà¤¶à¥à¤µà¤¿à¤• à¤¨à¥‡à¤Ÿà¤µà¤°à¥à¤•", "à¤ªà¤°à¤¿à¤µà¤¹à¤¨ à¤•à¥‡ à¤¤à¤°à¥€à¤•à¥‡",
     ]):
         return answer(
             "SMARTLOGIX describes multi-modal logistics connectivity through three transport modes: Air Routes, Ocean Routes and Land Routes.",
-            "SMARTLOGIX மூன்று போக்குவரத்து முறைகள் மூலம் multi-modal logistics connectivity வழங்குகிறது: Air Routes, Ocean Routes மற்றும் Land Routes.",
+            "SMARTLOGIX à®®à¯‚à®©à¯à®±à¯ à®ªà¯‹à®•à¯à®•à¯à®µà®°à®¤à¯à®¤à¯ à®®à¯à®±à¯ˆà®•à®³à¯ à®®à¯‚à®²à®®à¯ multi-modal logistics connectivity à®µà®´à®™à¯à®•à¯à®•à®¿à®±à®¤à¯: Air Routes, Ocean Routes à®®à®±à¯à®±à¯à®®à¯ Land Routes.",
             "SMARTLOGIX-la 3 transport modes irukku: Air Routes, Ocean Routes, Land Routes. Idhu multi-modal logistics connectivity.",
-            "SMARTLOGIX तीन transport modes के जरिए multi-modal logistics connectivity बताता है: Air Routes, Ocean Routes और Land Routes.",
+            "SMARTLOGIX à¤¤à¥€à¤¨ transport modes à¤•à¥‡ à¤œà¤°à¤¿à¤ multi-modal logistics connectivity à¤¬à¤¤à¤¾à¤¤à¤¾ à¤¹à¥ˆ: Air Routes, Ocean Routes à¤”à¤° Land Routes.",
         )
 
     # Public tracking portal
     if contains_any(text, [
         "no login", "without login", "public tracking", "login required",
         "do i need to login", "track without signing", "tracking portal",
-        "புகுபதிகை இல்லாமல்", "login தேவையா", "உள்நுழையாமல்",
-        "लॉगिन के बिना", "बिना login", "क्या login करना होगा",
+        "à®ªà¯à®•à¯à®ªà®¤à®¿à®•à¯ˆ à®‡à®²à¯à®²à®¾à®®à®²à¯", "login à®¤à¯‡à®µà¯ˆà®¯à®¾", "à®‰à®³à¯à®¨à¯à®´à¯ˆà®¯à®¾à®®à®²à¯",
+        "à¤²à¥‰à¤—à¤¿à¤¨ à¤•à¥‡ à¤¬à¤¿à¤¨à¤¾", "à¤¬à¤¿à¤¨à¤¾ login", "à¤•à¥à¤¯à¤¾ login à¤•à¤°à¤¨à¤¾ à¤¹à¥‹à¤—à¤¾",
     ]):
         return answer(
             "You can check shipment progress in the public tracking portal using the Booking ID received after booking confirmation. Public tracking does not require login. The staff workspace is separate and requires authorized staff login.",
-            "Booking confirmation-க்கு பிறகு கிடைக்கும் Booking ID-ஐ பயன்படுத்தி public tracking portal-ல் shipment status பார்க்கலாம். Public tracking-க்கு login தேவையில்லை. Staff workspace-ஐ பயன்படுத்த authorized staff login தேவை.",
+            "Booking confirmation-à®•à¯à®•à¯ à®ªà®¿à®±à®•à¯ à®•à®¿à®Ÿà¯ˆà®•à¯à®•à¯à®®à¯ Booking ID-à® à®ªà®¯à®©à¯à®ªà®Ÿà¯à®¤à¯à®¤à®¿ public tracking portal-à®²à¯ shipment status à®ªà®¾à®°à¯à®•à¯à®•à®²à®¾à®®à¯. Public tracking-à®•à¯à®•à¯ login à®¤à¯‡à®µà¯ˆà®¯à®¿à®²à¯à®²à¯ˆ. Staff workspace-à® à®ªà®¯à®©à¯à®ªà®Ÿà¯à®¤à¯à®¤ authorized staff login à®¤à¯‡à®µà¯ˆ.",
             "Booking confirmation-kku apram kidaikkura Booking ID use panni public tracking portal-la shipment status check pannalam. Public tracking-ku login thevai illa. Staff workspace-ku authorized staff login venum.",
-            "Booking confirmation के बाद मिले Booking ID से public tracking portal पर shipment status देख सकते हैं। Public tracking के लिए login जरूरी नहीं है। Staff workspace के लिए authorized staff login आवश्यक है।",
+            "Booking confirmation à¤•à¥‡ à¤¬à¤¾à¤¦ à¤®à¤¿à¤²à¥‡ Booking ID à¤¸à¥‡ public tracking portal à¤ªà¤° shipment status à¤¦à¥‡à¤– à¤¸à¤•à¤¤à¥‡ à¤¹à¥ˆà¤‚à¥¤ Public tracking à¤•à¥‡ à¤²à¤¿à¤ login à¤œà¤°à¥‚à¤°à¥€ à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆà¥¤ Staff workspace à¤•à¥‡ à¤²à¤¿à¤ authorized staff login à¤†à¤µà¤¶à¥à¤¯à¤• à¤¹à¥ˆà¥¤",
         )
 
     # Staff login
     if contains_any(text, [
         "staff login", "staff workspace", "employee login", "where to login",
-        "login for staff", "authorized staff", "பணியாளர் login",
-        "कर्मचारी login", "स्टाफ लॉगिन",
+        "login for staff", "authorized staff", "à®ªà®£à®¿à®¯à®¾à®³à®°à¯ login",
+        "à¤•à¤°à¥à¤®à¤šà¤¾à¤°à¥€ login", "à¤¸à¥à¤Ÿà¤¾à¤« à¤²à¥‰à¤—à¤¿à¤¨",
     ]):
         return answer(
             "The website provides a Login option for the secure staff workspace. It is intended for authorized staff members. Customers can track shipments publicly using their Booking ID.",
-            "Website-ல் secure staff workspace-க்கான Login வசதி உள்ளது. இது authorized staff உறுப்பினர்களுக்கானது. Customers Booking ID மூலம் public tracking செய்யலாம்.",
+            "Website-à®²à¯ secure staff workspace-à®•à¯à®•à®¾à®© Login à®µà®šà®¤à®¿ à®‰à®³à¯à®³à®¤à¯. à®‡à®¤à¯ authorized staff à®‰à®±à¯à®ªà¯à®ªà®¿à®©à®°à¯à®•à®³à¯à®•à¯à®•à®¾à®©à®¤à¯. Customers Booking ID à®®à¯‚à®²à®®à¯ public tracking à®šà¯†à®¯à¯à®¯à®²à®¾à®®à¯.",
             "Website-la secure staff workspace-ku Login option irukku. Idhu authorized staff-ku mattum. Customers Booking ID use panni public-ah tracking pannalam.",
-            "Website पर secure staff workspace के लिए Login option है। यह authorized staff के लिए है। Customers अपने Booking ID से public tracking कर सकते हैं।",
+            "Website à¤ªà¤° secure staff workspace à¤•à¥‡ à¤²à¤¿à¤ Login option à¤¹à¥ˆà¥¤ à¤¯à¤¹ authorized staff à¤•à¥‡ à¤²à¤¿à¤ à¤¹à¥ˆà¥¤ Customers à¤…à¤ªà¤¨à¥‡ Booking ID à¤¸à¥‡ public tracking à¤•à¤° à¤¸à¤•à¤¤à¥‡ à¤¹à¥ˆà¤‚à¥¤",
         )
 
     # Quote and demo pricing
     if contains_any(text, [
         "quote", "freight price", "shipping price", "shipping rate",
         "booking price", "quote venum", "rate sollu", "shipping rate evlo",
-        "விலை என்ன", "shipping rate வேண்டும்", "கட்டணம் எவ்வளவு",
-        "शिपिंग रेट", "किराया कितना है", "कोटेशन चाहिए",
+        "à®µà®¿à®²à¯ˆ à®Žà®©à¯à®©", "shipping rate à®µà¯‡à®£à¯à®Ÿà¯à®®à¯", "à®•à®Ÿà¯à®Ÿà®£à®®à¯ à®Žà®µà¯à®µà®³à®µà¯",
+        "à¤¶à¤¿à¤ªà¤¿à¤‚à¤— à¤°à¥‡à¤Ÿ", "à¤•à¤¿à¤°à¤¾à¤¯à¤¾ à¤•à¤¿à¤¤à¤¨à¤¾ à¤¹à¥ˆ", "à¤•à¥‹à¤Ÿà¥‡à¤¶à¤¨ à¤šà¤¾à¤¹à¤¿à¤",
     ]):
         return answer(
             "I can collect shipment details and calculate a simulated estimate using SMARTLOGIX demo pricing. It is not a live carrier quote or a saved database freight rate. Type 'quote' or 'Book a shipment' to begin.",
-            "SMARTLOGIX demo pricing மூலம் shipment விவரங்களைப் பெற்று demo estimate கணக்கிட முடியும். இது live carrier quote அல்ல; database-ல் சேமிக்கப்பட்ட freight rate-மும் அல்ல. தொடங்க 'quote' என்று சொல்லுங்கள்.",
+            "SMARTLOGIX demo pricing à®®à¯‚à®²à®®à¯ shipment à®µà®¿à®µà®°à®™à¯à®•à®³à¯ˆà®ªà¯ à®ªà¯†à®±à¯à®±à¯ demo estimate à®•à®£à®•à¯à®•à®¿à®Ÿ à®®à¯à®Ÿà®¿à®¯à¯à®®à¯. à®‡à®¤à¯ live carrier quote à®…à®²à¯à®²; database-à®²à¯ à®šà¯‡à®®à®¿à®•à¯à®•à®ªà¯à®ªà®Ÿà¯à®Ÿ freight rate-à®®à¯à®®à¯ à®…à®²à¯à®². à®¤à¯Šà®Ÿà®™à¯à®• 'quote' à®Žà®©à¯à®±à¯ à®šà¯Šà®²à¯à®²à¯à®™à¯à®•à®³à¯.",
             "SMARTLOGIX demo pricing use panni shipment details collect panni simulated estimate calculate pannalam. Idhu live carrier quote-um illa, database saved rate-um illa. Start panna 'quote' nu type pannunga.",
-            "SMARTLOGIX demo pricing से shipment details लेकर simulated estimate calculate किया जा सकता है। यह live carrier quote या database में saved freight rate नहीं है। शुरू करने के लिए 'quote' लिखें।",
+            "SMARTLOGIX demo pricing à¤¸à¥‡ shipment details à¤²à¥‡à¤•à¤° simulated estimate calculate à¤•à¤¿à¤¯à¤¾ à¤œà¤¾ à¤¸à¤•à¤¤à¤¾ à¤¹à¥ˆà¥¤ à¤¯à¤¹ live carrier quote à¤¯à¤¾ database à¤®à¥‡à¤‚ saved freight rate à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆà¥¤ à¤¶à¥à¤°à¥‚ à¤•à¤°à¤¨à¥‡ à¤•à¥‡ à¤²à¤¿à¤ 'quote' à¤²à¤¿à¤–à¥‡à¤‚à¥¤",
         )
 
     # FTL / PTL / LTL
     if contains_any(text, [
         "ftl", "ptl", "ltl", "difference between", "ftl meaning", "ltl meaning",
-        "ftl na enna", "ltl na enna", "ftl என்றால்", "ltl என்றால்",
-        "ftl क्या है", "ltl क्या है", "ptl என்றால்",
+        "ftl na enna", "ltl na enna", "ftl à®Žà®©à¯à®±à®¾à®²à¯", "ltl à®Žà®©à¯à®±à®¾à®²à¯",
+        "ftl à¤•à¥à¤¯à¤¾ à¤¹à¥ˆ", "ltl à¤•à¥à¤¯à¤¾ à¤¹à¥ˆ", "ptl à®Žà®©à¯à®±à®¾à®²à¯",
     ]):
         return answer(
             "FTL (Full Truck Load) uses the full truck for one shipment. PTL (Part Truck Load) uses part of a truck. LTL (Less than Truck Load) combines smaller shipments in one truck.",
-            "FTL (Full Truck Load) என்பது ஒரு shipment-க்கு முழு truck பயன்படுத்துவது. PTL (Part Truck Load) என்பது truck-இன் ஒரு பகுதியை பயன்படுத்துவது. LTL (Less than Truck Load) என்பது பல சிறிய shipments-ஐ ஒரே truck-ல் இணைப்பது.",
+            "FTL (Full Truck Load) à®Žà®©à¯à®ªà®¤à¯ à®’à®°à¯ shipment-à®•à¯à®•à¯ à®®à¯à®´à¯ truck à®ªà®¯à®©à¯à®ªà®Ÿà¯à®¤à¯à®¤à¯à®µà®¤à¯. PTL (Part Truck Load) à®Žà®©à¯à®ªà®¤à¯ truck-à®‡à®©à¯ à®’à®°à¯ à®ªà®•à¯à®¤à®¿à®¯à¯ˆ à®ªà®¯à®©à¯à®ªà®Ÿà¯à®¤à¯à®¤à¯à®µà®¤à¯. LTL (Less than Truck Load) à®Žà®©à¯à®ªà®¤à¯ à®ªà®² à®šà®¿à®±à®¿à®¯ shipments-à® à®’à®°à¯‡ truck-à®²à¯ à®‡à®£à¯ˆà®ªà¯à®ªà®¤à¯.",
             "FTL-na oru shipment-ku full truck use pannuvanga. PTL-na truck-la oru portion use pannuvanga. LTL-na pala small shipments-ah ore truck-la combine pannuvanga.",
-            "FTL (Full Truck Load) में एक shipment के लिए पूरा truck इस्तेमाल होता है। PTL (Part Truck Load) में truck का एक हिस्सा उपयोग होता है। LTL में कई छोटे shipments एक truck में combine किए जाते हैं।",
+            "FTL (Full Truck Load) à¤®à¥‡à¤‚ à¤à¤• shipment à¤•à¥‡ à¤²à¤¿à¤ à¤ªà¥‚à¤°à¤¾ truck à¤‡à¤¸à¥à¤¤à¥‡à¤®à¤¾à¤² à¤¹à¥‹à¤¤à¤¾ à¤¹à¥ˆà¥¤ PTL (Part Truck Load) à¤®à¥‡à¤‚ truck à¤•à¤¾ à¤à¤• à¤¹à¤¿à¤¸à¥à¤¸à¤¾ à¤‰à¤ªà¤¯à¥‹à¤— à¤¹à¥‹à¤¤à¤¾ à¤¹à¥ˆà¥¤ LTL à¤®à¥‡à¤‚ à¤•à¤ˆ à¤›à¥‹à¤Ÿà¥‡ shipments à¤à¤• truck à¤®à¥‡à¤‚ combine à¤•à¤¿à¤ à¤œà¤¾à¤¤à¥‡ à¤¹à¥ˆà¤‚à¥¤",
         )
 
     # E-Way Bill simulation
     if contains_any(text, [
         "eway bill", "e-way bill", "eway bill na enna",
-        "e-way bill என்றால்", "ஈ வே பில்", "ई-वे बिल", "ईवे बिल",
+        "e-way bill à®Žà®©à¯à®±à®¾à®²à¯", "à®ˆ à®µà¯‡ à®ªà®¿à®²à¯", "à¤ˆ-à¤µà¥‡ à¤¬à¤¿à¤²", "à¤ˆà¤µà¥‡ à¤¬à¤¿à¤²",
     ]):
         return answer(
             "The SMARTLOGIX platform includes E-Way Bill assistance as a simulation. It does not submit an official E-Way Bill to the GST portal.",
-            "SMARTLOGIX platform-ல் E-Way Bill assistance simulation வடிவில் உள்ளது. இது அதிகாரப்பூர்வ GST portal-ல் E-Way Bill சமர்ப்பிக்காது.",
+            "SMARTLOGIX platform-à®²à¯ E-Way Bill assistance simulation à®µà®Ÿà®¿à®µà®¿à®²à¯ à®‰à®³à¯à®³à®¤à¯. à®‡à®¤à¯ à®…à®¤à®¿à®•à®¾à®°à®ªà¯à®ªà¯‚à®°à¯à®µ GST portal-à®²à¯ E-Way Bill à®šà®®à®°à¯à®ªà¯à®ªà®¿à®•à¯à®•à®¾à®¤à¯.",
             "SMARTLOGIX-la E-Way Bill assistance simulation mattum. Official GST portal-ku E-Way Bill submit pannaadhu.",
-            "SMARTLOGIX platform में E-Way Bill सहायता केवल simulation है। यह GST portal पर आधिकारिक E-Way Bill submit नहीं करता।",
+            "SMARTLOGIX platform à¤®à¥‡à¤‚ E-Way Bill à¤¸à¤¹à¤¾à¤¯à¤¤à¤¾ à¤•à¥‡à¤µà¤² simulation à¤¹à¥ˆà¥¤ à¤¯à¤¹ GST portal à¤ªà¤° à¤†à¤§à¤¿à¤•à¤¾à¤°à¤¿à¤• E-Way Bill submit à¤¨à¤¹à¥€à¤‚ à¤•à¤°à¤¤à¤¾à¥¤",
         )
 
     # Delivery time
     if contains_any(text, [
         "delivery time", "how many days", "when will it arrive", "delivery guarantee",
-        "on time delivery", "எத்தனை நாள்", "எப்போது வரும்", "டெலிவரி எப்போது",
-        "कितने दिन", "कब पहुंचेगा", "delivery कब",
+        "on time delivery", "à®Žà®¤à¯à®¤à®©à¯ˆ à®¨à®¾à®³à¯", "à®Žà®ªà¯à®ªà¯‹à®¤à¯ à®µà®°à¯à®®à¯", "à®Ÿà¯†à®²à®¿à®µà®°à®¿ à®Žà®ªà¯à®ªà¯‹à®¤à¯",
+        "à¤•à¤¿à¤¤à¤¨à¥‡ à¤¦à¤¿à¤¨", "à¤•à¤¬ à¤ªà¤¹à¥à¤‚à¤šà¥‡à¤—à¤¾", "delivery à¤•à¤¬",
     ]):
         return answer(
             "Delivery time depends on the route and selected service. For an existing shipment, share your Booking ID to check its expected delivery date. SMARTLOGIX does not state a universal delivery-time guarantee on this website.",
-            "Delivery நேரம் route மற்றும் தேர்ந்தெடுத்த service-ஐப் பொறுத்தது. ஏற்கனவே booking செய்த shipment-க்கு expected delivery date பார்க்க Booking ID கொடுக்கவும். Website-ல் எல்லா shipments-க்கும் ஒரே delivery guarantee குறிப்பிடப்படவில்லை.",
+            "Delivery à®¨à¯‡à®°à®®à¯ route à®®à®±à¯à®±à¯à®®à¯ à®¤à¯‡à®°à¯à®¨à¯à®¤à¯†à®Ÿà¯à®¤à¯à®¤ service-à®à®ªà¯ à®ªà¯Šà®±à¯à®¤à¯à®¤à®¤à¯. à®à®±à¯à®•à®©à®µà¯‡ booking à®šà¯†à®¯à¯à®¤ shipment-à®•à¯à®•à¯ expected delivery date à®ªà®¾à®°à¯à®•à¯à®• Booking ID à®•à¯Šà®Ÿà¯à®•à¯à®•à®µà¯à®®à¯. Website-à®²à¯ à®Žà®²à¯à®²à®¾ shipments-à®•à¯à®•à¯à®®à¯ à®’à®°à¯‡ delivery guarantee à®•à¯à®±à®¿à®ªà¯à®ªà®¿à®Ÿà®ªà¯à®ªà®Ÿà®µà®¿à®²à¯à®²à¯ˆ.",
             "Delivery time route and service-ah depend aagum. Already book pannina shipment-ku expected delivery check panna Booking ID share pannunga. Ella route-kum common delivery guarantee website-la mention pannala.",
-            "Delivery time route और selected service पर निर्भर करता है। पहले से booked shipment की expected delivery date देखने के लिए Booking ID दें। Website पर सभी routes के लिए एक समान delivery guarantee नहीं दी गई है।",
+            "Delivery time route à¤”à¤° selected service à¤ªà¤° à¤¨à¤¿à¤°à¥à¤­à¤° à¤•à¤°à¤¤à¤¾ à¤¹à¥ˆà¥¤ à¤ªà¤¹à¤²à¥‡ à¤¸à¥‡ booked shipment à¤•à¥€ expected delivery date à¤¦à¥‡à¤–à¤¨à¥‡ à¤•à¥‡ à¤²à¤¿à¤ Booking ID à¤¦à¥‡à¤‚à¥¤ Website à¤ªà¤° à¤¸à¤­à¥€ routes à¤•à¥‡ à¤²à¤¿à¤ à¤à¤• à¤¸à¤®à¤¾à¤¨ delivery guarantee à¤¨à¤¹à¥€à¤‚ à¤¦à¥€ à¤—à¤ˆ à¤¹à¥ˆà¥¤",
         )
 
     # Pan India
     if contains_any(text, [
         "pan india", "across india", "within india", "all over india",
-        "india service", "இந்தியா முழுவதும்", "இந்தியா முழுக்க",
-        "पूरे भारत", "भारत में सेवा",
+        "india service", "à®‡à®¨à¯à®¤à®¿à®¯à®¾ à®®à¯à®´à¯à®µà®¤à¯à®®à¯", "à®‡à®¨à¯à®¤à®¿à®¯à®¾ à®®à¯à®´à¯à®•à¯à®•",
+        "à¤ªà¥‚à¤°à¥‡ à¤­à¤¾à¤°à¤¤", "à¤­à¤¾à¤°à¤¤ à¤®à¥‡à¤‚ à¤¸à¥‡à¤µà¤¾",
     ]):
         return answer(
             "The website identifies Pan India as its service focus and describes domestic Surface Cargo road transportation across India. Availability for a specific pickup and destination should be confirmed with Customer Care.",
-            "Website-ல் Pan India service focus என்று குறிப்பிடப்பட்டுள்ளது. இந்தியா முழுவதும் உள்நாட்டு Surface Cargo road transportation சேவையும் குறிப்பிடப்பட்டுள்ளது. குறிப்பிட்ட pickup மற்றும் destination கிடைப்பதை Customer Care மூலம் உறுதிப்படுத்தவும்.",
+            "Website-à®²à¯ Pan India service focus à®Žà®©à¯à®±à¯ à®•à¯à®±à®¿à®ªà¯à®ªà®¿à®Ÿà®ªà¯à®ªà®Ÿà¯à®Ÿà¯à®³à¯à®³à®¤à¯. à®‡à®¨à¯à®¤à®¿à®¯à®¾ à®®à¯à®´à¯à®µà®¤à¯à®®à¯ à®‰à®³à¯à®¨à®¾à®Ÿà¯à®Ÿà¯ Surface Cargo road transportation à®šà¯‡à®µà¯ˆà®¯à¯à®®à¯ à®•à¯à®±à®¿à®ªà¯à®ªà®¿à®Ÿà®ªà¯à®ªà®Ÿà¯à®Ÿà¯à®³à¯à®³à®¤à¯. à®•à¯à®±à®¿à®ªà¯à®ªà®¿à®Ÿà¯à®Ÿ pickup à®®à®±à¯à®±à¯à®®à¯ destination à®•à®¿à®Ÿà¯ˆà®ªà¯à®ªà®¤à¯ˆ Customer Care à®®à¯‚à®²à®®à¯ à®‰à®±à¯à®¤à®¿à®ªà¯à®ªà®Ÿà¯à®¤à¯à®¤à®µà¯à®®à¯.",
             "Website-la Pan India service focus mention pannirukanga. India full-ah domestic Surface Cargo road transport service irukku. Specific pickup and destination available-ah nu Customer Care-kitta confirm pannunga.",
-            "Website पर Pan India service focus दिया गया है और पूरे भारत में domestic Surface Cargo road transportation बताया गया है। किसी खास pickup और destination की उपलब्धता Customer Care से confirm करें।",
+            "Website à¤ªà¤° Pan India service focus à¤¦à¤¿à¤¯à¤¾ à¤—à¤¯à¤¾ à¤¹à¥ˆ à¤”à¤° à¤ªà¥‚à¤°à¥‡ à¤­à¤¾à¤°à¤¤ à¤®à¥‡à¤‚ domestic Surface Cargo road transportation à¤¬à¤¤à¤¾à¤¯à¤¾ à¤—à¤¯à¤¾ à¤¹à¥ˆà¥¤ à¤•à¤¿à¤¸à¥€ à¤–à¤¾à¤¸ pickup à¤”à¤° destination à¤•à¥€ à¤‰à¤ªà¤²à¤¬à¥à¤§à¤¤à¤¾ Customer Care à¤¸à¥‡ confirm à¤•à¤°à¥‡à¤‚à¥¤",
         )
 
     # 24/7 tracking
     if contains_any(text, [
         "24/7", "24 hours tracking", "tracking available all day",
         "tracking anytime", "always available tracking",
-        "24 மணி நேரம்", "எப்போதும் tracking", "24 घंटे", "चौबीस घंटे",
+        "24 à®®à®£à®¿ à®¨à¯‡à®°à®®à¯", "à®Žà®ªà¯à®ªà¯‹à®¤à¯à®®à¯ tracking", "24 à¤˜à¤‚à¤Ÿà¥‡", "à¤šà¥Œà¤¬à¥€à¤¸ à¤˜à¤‚à¤Ÿà¥‡",
     ]):
         return answer(
             "The website lists 24/7 digital tracking access. This refers to online shipment tracking access; it does not confirm 24/7 live phone or staffed Customer Care support.",
-            "Website-ல் 24/7 digital tracking access என்று குறிப்பிடப்பட்டுள்ளது. இது online shipment tracking வசதியைக் குறிக்கிறது; 24/7 phone அல்லது live Customer Care support என்று உறுதி செய்யவில்லை.",
+            "Website-à®²à¯ 24/7 digital tracking access à®Žà®©à¯à®±à¯ à®•à¯à®±à®¿à®ªà¯à®ªà®¿à®Ÿà®ªà¯à®ªà®Ÿà¯à®Ÿà¯à®³à¯à®³à®¤à¯. à®‡à®¤à¯ online shipment tracking à®µà®šà®¤à®¿à®¯à¯ˆà®•à¯ à®•à¯à®±à®¿à®•à¯à®•à®¿à®±à®¤à¯; 24/7 phone à®…à®²à¯à®²à®¤à¯ live Customer Care support à®Žà®©à¯à®±à¯ à®‰à®±à¯à®¤à®¿ à®šà¯†à®¯à¯à®¯à®µà®¿à®²à¯à®²à¯ˆ.",
             "Website-la 24/7 digital tracking access irukku nu mention pannirukanga. Idhu online shipment tracking-ku; 24/7 phone/live Customer Care support nu confirm pannala.",
-            "Website पर 24/7 digital tracking access दिया गया है। इसका अर्थ online shipment tracking है; इससे 24/7 live phone या staffed Customer Care support की पुष्टि नहीं होती।",
+            "Website à¤ªà¤° 24/7 digital tracking access à¤¦à¤¿à¤¯à¤¾ à¤—à¤¯à¤¾ à¤¹à¥ˆà¥¤ à¤‡à¤¸à¤•à¤¾ à¤…à¤°à¥à¤¥ online shipment tracking à¤¹à¥ˆ; à¤‡à¤¸à¤¸à¥‡ 24/7 live phone à¤¯à¤¾ staffed Customer Care support à¤•à¥€ à¤ªà¥à¤·à¥à¤Ÿà¤¿ à¤¨à¤¹à¥€à¤‚ à¤¹à¥‹à¤¤à¥€à¥¤",
         )
 
     # Office address
     if contains_any(text, [
         "office address", "company address", "your address", "office location",
-        "where is your office", "address of smartlogix", "அலுவலக முகவரி",
-        "நிறுவன முகவரி", "कार्यालय का पता", "कंपनी का पता",
+        "where is your office", "address of smartlogix", "à®…à®²à¯à®µà®²à®• à®®à¯à®•à®µà®°à®¿",
+        "à®¨à®¿à®±à¯à®µà®© à®®à¯à®•à®µà®°à®¿", "à¤•à¤¾à¤°à¥à¤¯à¤¾à¤²à¤¯ à¤•à¤¾ à¤ªà¤¤à¤¾", "à¤•à¤‚à¤ªà¤¨à¥€ à¤•à¤¾ à¤ªà¤¤à¤¾",
     ]):
         return answer(
             "The website content provided does not list a physical office address. Please contact Customer Care using the published phone numbers or email.",
-            "நீங்கள் பகிர்ந்த website தகவலில் physical office address குறிப்பிடப்படவில்லை. கொடுக்கப்பட்ட Customer Care phone numbers அல்லது email மூலம் தொடர்பு கொள்ளவும்.",
+            "à®¨à¯€à®™à¯à®•à®³à¯ à®ªà®•à®¿à®°à¯à®¨à¯à®¤ website à®¤à®•à®µà®²à®¿à®²à¯ physical office address à®•à¯à®±à®¿à®ªà¯à®ªà®¿à®Ÿà®ªà¯à®ªà®Ÿà®µà®¿à®²à¯à®²à¯ˆ. à®•à¯Šà®Ÿà¯à®•à¯à®•à®ªà¯à®ªà®Ÿà¯à®Ÿ Customer Care phone numbers à®…à®²à¯à®²à®¤à¯ email à®®à¯‚à®²à®®à¯ à®¤à¯Šà®Ÿà®°à¯à®ªà¯ à®•à¯Šà®³à¯à®³à®µà¯à®®à¯.",
             "Neenga share panna website details-la physical office address mention pannala. Published Customer Care phone numbers illa email-la contact pannunga.",
-            "आपके साझा किए गए website content में physical office address नहीं दिया गया है। दिए गए Customer Care phone numbers या email से संपर्क करें।",
+            "à¤†à¤ªà¤•à¥‡ à¤¸à¤¾à¤à¤¾ à¤•à¤¿à¤ à¤—à¤ website content à¤®à¥‡à¤‚ physical office address à¤¨à¤¹à¥€à¤‚ à¤¦à¤¿à¤¯à¤¾ à¤—à¤¯à¤¾ à¤¹à¥ˆà¥¤ à¤¦à¤¿à¤ à¤—à¤ Customer Care phone numbers à¤¯à¤¾ email à¤¸à¥‡ à¤¸à¤‚à¤ªà¤°à¥à¤• à¤•à¤°à¥‡à¤‚à¥¤",
         )
 
     # Customer care working hours
     if contains_any(text, [
         "working hours", "opening hours", "office hours", "24 hours support",
-        "customer care timing", "support timing", "எத்தனை மணி", "வேலை நேரம்",
-        "कार्यालय समय", "काम के घंटे",
+        "customer care timing", "support timing", "à®Žà®¤à¯à®¤à®©à¯ˆ à®®à®£à®¿", "à®µà¯‡à®²à¯ˆ à®¨à¯‡à®°à®®à¯",
+        "à¤•à¤¾à¤°à¥à¤¯à¤¾à¤²à¤¯ à¤¸à¤®à¤¯", "à¤•à¤¾à¤® à¤•à¥‡ à¤˜à¤‚à¤Ÿà¥‡",
     ]):
         return answer(
             "The website provides digital shipment tracking access, but it does not publish Customer Care operating hours. Please use the listed phone numbers or email for enquiries.",
-            "Website-ல் digital shipment tracking வசதி உள்ளது. ஆனால் Customer Care செயல்படும் நேரம் குறிப்பிடப்படவில்லை. விசாரணைகளுக்கு கொடுக்கப்பட்ட phone numbers அல்லது email-ஐ பயன்படுத்தவும்.",
+            "Website-à®²à¯ digital shipment tracking à®µà®šà®¤à®¿ à®‰à®³à¯à®³à®¤à¯. à®†à®©à®¾à®²à¯ Customer Care à®šà¯†à®¯à®²à¯à®ªà®Ÿà¯à®®à¯ à®¨à¯‡à®°à®®à¯ à®•à¯à®±à®¿à®ªà¯à®ªà®¿à®Ÿà®ªà¯à®ªà®Ÿà®µà®¿à®²à¯à®²à¯ˆ. à®µà®¿à®šà®¾à®°à®£à¯ˆà®•à®³à¯à®•à¯à®•à¯ à®•à¯Šà®Ÿà¯à®•à¯à®•à®ªà¯à®ªà®Ÿà¯à®Ÿ phone numbers à®…à®²à¯à®²à®¤à¯ email-à® à®ªà®¯à®©à¯à®ªà®Ÿà¯à®¤à¯à®¤à®µà¯à®®à¯.",
             "Website-la digital shipment tracking available. Aana Customer Care working hours mention pannala. Enquiry-ku listed phone numbers illa email use pannunga.",
-            "Website पर digital shipment tracking उपलब्ध है, लेकिन Customer Care के operating hours नहीं दिए गए हैं। पूछताछ के लिए दिए गए phone numbers या email का उपयोग करें।",
+            "Website à¤ªà¤° digital shipment tracking à¤‰à¤ªà¤²à¤¬à¥à¤§ à¤¹à¥ˆ, à¤²à¥‡à¤•à¤¿à¤¨ Customer Care à¤•à¥‡ operating hours à¤¨à¤¹à¥€à¤‚ à¤¦à¤¿à¤ à¤—à¤ à¤¹à¥ˆà¤‚à¥¤ à¤ªà¥‚à¤›à¤¤à¤¾à¤› à¤•à¥‡ à¤²à¤¿à¤ à¤¦à¤¿à¤ à¤—à¤ phone numbers à¤¯à¤¾ email à¤•à¤¾ à¤‰à¤ªà¤¯à¥‹à¤— à¤•à¤°à¥‡à¤‚à¥¤",
         )
 
     return None
@@ -3469,16 +3768,16 @@ def customer_chat(
                 "internal staff records are not available here."
             ),
             "ta": (
-                "நான் SMARTLOGIX public customer assistant. Company details, "
-                "services, contact details, shipment tracking மற்றும் demo quote "
-                "பற்றி உதவ முடியும். Private database, financial மற்றும் internal "
-                "staff தகவல்களை இங்கே வழங்க முடியாது."
+                "à®¨à®¾à®©à¯ SMARTLOGIX public customer assistant. Company details, "
+                "services, contact details, shipment tracking à®®à®±à¯à®±à¯à®®à¯ demo quote "
+                "à®ªà®±à¯à®±à®¿ à®‰à®¤à®µ à®®à¯à®Ÿà®¿à®¯à¯à®®à¯. Private database, financial à®®à®±à¯à®±à¯à®®à¯ internal "
+                "staff à®¤à®•à®µà®²à¯à®•à®³à¯ˆ à®‡à®™à¯à®•à¯‡ à®µà®´à®™à¯à®• à®®à¯à®Ÿà®¿à®¯à®¾à®¤à¯."
             ),
             "hi": (
-                "मैं SMARTLOGIX public customer assistant हूँ। मैं company details, "
-                "services, contact details, shipment tracking और demo quote में मदद "
-                "कर सकता हूँ। Private database, financial और internal staff records "
-                "यहाँ उपलब्ध नहीं हैं।"
+                "à¤®à¥ˆà¤‚ SMARTLOGIX public customer assistant à¤¹à¥‚à¤à¥¤ à¤®à¥ˆà¤‚ company details, "
+                "services, contact details, shipment tracking à¤”à¤° demo quote à¤®à¥‡à¤‚ à¤®à¤¦à¤¦ "
+                "à¤•à¤° à¤¸à¤•à¤¤à¤¾ à¤¹à¥‚à¤à¥¤ Private database, financial à¤”à¤° internal staff records "
+                "à¤¯à¤¹à¤¾à¤ à¤‰à¤ªà¤²à¤¬à¥à¤§ à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆà¤‚à¥¤"
             ),
         }
 
@@ -3512,12 +3811,12 @@ def customer_chat(
             "get a quote",
 
             # Tamil
-            "விலை கணக்கிடு",
-            "ஷிப்பிங் விலை",
-            "கட்டண விவரம்",
-            "சரக்கு கட்டணம்",
-            "மேற்கோள் வேண்டும்",
-            "ஷிப்பிங் கட்டணம்",
+            "à®µà®¿à®²à¯ˆ à®•à®£à®•à¯à®•à®¿à®Ÿà¯",
+            "à®·à®¿à®ªà¯à®ªà®¿à®™à¯ à®µà®¿à®²à¯ˆ",
+            "à®•à®Ÿà¯à®Ÿà®£ à®µà®¿à®µà®°à®®à¯",
+            "à®šà®°à®•à¯à®•à¯ à®•à®Ÿà¯à®Ÿà®£à®®à¯",
+            "à®®à¯‡à®±à¯à®•à¯‹à®³à¯ à®µà¯‡à®£à¯à®Ÿà¯à®®à¯",
+            "à®·à®¿à®ªà¯à®ªà®¿à®™à¯ à®•à®Ÿà¯à®Ÿà®£à®®à¯",
 
             # Tanglish
             "quote venum",
@@ -3526,10 +3825,10 @@ def customer_chat(
             "rate sollunga",
 
             # Hindi
-            "शिपिंग कीमत",
-            "शिपिंग रेट",
-            "किराया बताएं",
-            "कोटेशन चाहिए",
+            "à¤¶à¤¿à¤ªà¤¿à¤‚à¤— à¤•à¥€à¤®à¤¤",
+            "à¤¶à¤¿à¤ªà¤¿à¤‚à¤— à¤°à¥‡à¤Ÿ",
+            "à¤•à¤¿à¤°à¤¾à¤¯à¤¾ à¤¬à¤¤à¤¾à¤à¤‚",
+            "à¤•à¥‹à¤Ÿà¥‡à¤¶à¤¨ à¤šà¤¾à¤¹à¤¿à¤",
         ],
     )
 
@@ -3565,16 +3864,16 @@ def customer_chat(
                 "a simulated shipping estimate. Please ask a question or type 'quote'."
             ),
             "ta": (
-                "SMARTLOGIX-க்கு வரவேற்கிறோம்! Company விவரங்கள், 8 shipping "
-                "services, contact details, global network மற்றும் public shipment "
-                "tracking பற்றி கேட்கலாம். Demo shipping estimate-ம் கணக்கிடலாம். "
-                "உங்கள் கேள்வியை கேளுங்கள் அல்லது 'quote' என்று சொல்லுங்கள்."
+                "SMARTLOGIX-à®•à¯à®•à¯ à®µà®°à®µà¯‡à®±à¯à®•à®¿à®±à¯‹à®®à¯! Company à®µà®¿à®µà®°à®™à¯à®•à®³à¯, 8 shipping "
+                "services, contact details, global network à®®à®±à¯à®±à¯à®®à¯ public shipment "
+                "tracking à®ªà®±à¯à®±à®¿ à®•à¯‡à®Ÿà¯à®•à®²à®¾à®®à¯. Demo shipping estimate-à®®à¯ à®•à®£à®•à¯à®•à®¿à®Ÿà®²à®¾à®®à¯. "
+                "à®‰à®™à¯à®•à®³à¯ à®•à¯‡à®³à¯à®µà®¿à®¯à¯ˆ à®•à¯‡à®³à¯à®™à¯à®•à®³à¯ à®…à®²à¯à®²à®¤à¯ 'quote' à®Žà®©à¯à®±à¯ à®šà¯Šà®²à¯à®²à¯à®™à¯à®•à®³à¯."
             ),
             "hi": (
-                "SMARTLOGIX में आपका स्वागत है! आप company details, 8 shipping "
-                "services, contact details, global network और public shipment tracking "
-                "के बारे में पूछ सकते हैं। मैं simulated shipping estimate भी calculate "
-                "कर सकता हूँ। अपना सवाल पूछें या 'quote' लिखें।"
+                "SMARTLOGIX à¤®à¥‡à¤‚ à¤†à¤ªà¤•à¤¾ à¤¸à¥à¤µà¤¾à¤—à¤¤ à¤¹à¥ˆ! à¤†à¤ª company details, 8 shipping "
+                "services, contact details, global network à¤”à¤° public shipment tracking "
+                "à¤•à¥‡ à¤¬à¤¾à¤°à¥‡ à¤®à¥‡à¤‚ à¤ªà¥‚à¤› à¤¸à¤•à¤¤à¥‡ à¤¹à¥ˆà¤‚à¥¤ à¤®à¥ˆà¤‚ simulated shipping estimate à¤­à¥€ calculate "
+                "à¤•à¤° à¤¸à¤•à¤¤à¤¾ à¤¹à¥‚à¤à¥¤ à¤…à¤ªà¤¨à¤¾ à¤¸à¤µà¤¾à¤² à¤ªà¥‚à¤›à¥‡à¤‚ à¤¯à¤¾ 'quote' à¤²à¤¿à¤–à¥‡à¤‚à¥¤"
             ),
         }
 
@@ -3807,25 +4106,25 @@ def customer_chat(
     # Tamil quote result.
     elif language == "ta":
         final_reply = (
-            "உங்கள் கப்பல் போக்குவரத்து கட்டண மதிப்பீடு தயார்!\n\n"
-            "மதிப்பீட்டு வகை: Demo Estimate\n"
-            f"தொடங்கும் இடம்: {state.get('origin')}\n"
-            f"சேரும் இடம்: {state.get('destination')}\n"
-            f"சேவை: {state.get('service_type')}\n"
-            f"கப்பல் வகை: {state.get('shipping_type')}\n"
-            f"கண்டெய்னர்: {state.get('container_type')}\n"
-            f"பொருள் வகை: {state.get('material_type')}\n"
-            f"பெட்டிகளின் எண்ணிக்கை: {state.get('number_of_boxes')}\n"
-            f"மொத்த எடை: {state.get('weight_kg')} kg\n"
-            f"கட்டண முறை: {state.get('payment_mode')}\n\n"
-            f"மதிப்பிடப்பட்ட கப்பல் கட்டணம்: {price_text}\n"
-            f"மதிப்பிடப்பட்ட போக்குவரத்து நாட்கள்: {quote.transit_days}\n\n"
-            "இந்தக் கட்டணம் Demo Pricing Formula அடிப்படையில் "
-            "கணக்கிடப்பட்டுள்ளது. இது நேரடி Carrier Quote அல்ல; "
-            "Database-ல் சேமிக்கப்பட்ட Freight Rate-ம் அல்ல.\n\n"
+            "à®‰à®™à¯à®•à®³à¯ à®•à®ªà¯à®ªà®²à¯ à®ªà¯‹à®•à¯à®•à¯à®µà®°à®¤à¯à®¤à¯ à®•à®Ÿà¯à®Ÿà®£ à®®à®¤à®¿à®ªà¯à®ªà¯€à®Ÿà¯ à®¤à®¯à®¾à®°à¯!\n\n"
+            "à®®à®¤à®¿à®ªà¯à®ªà¯€à®Ÿà¯à®Ÿà¯ à®µà®•à¯ˆ: Demo Estimate\n"
+            f"à®¤à¯Šà®Ÿà®™à¯à®•à¯à®®à¯ à®‡à®Ÿà®®à¯: {state.get('origin')}\n"
+            f"à®šà¯‡à®°à¯à®®à¯ à®‡à®Ÿà®®à¯: {state.get('destination')}\n"
+            f"à®šà¯‡à®µà¯ˆ: {state.get('service_type')}\n"
+            f"à®•à®ªà¯à®ªà®²à¯ à®µà®•à¯ˆ: {state.get('shipping_type')}\n"
+            f"à®•à®£à¯à®Ÿà¯†à®¯à¯à®©à®°à¯: {state.get('container_type')}\n"
+            f"à®ªà¯Šà®°à¯à®³à¯ à®µà®•à¯ˆ: {state.get('material_type')}\n"
+            f"à®ªà¯†à®Ÿà¯à®Ÿà®¿à®•à®³à®¿à®©à¯ à®Žà®£à¯à®£à®¿à®•à¯à®•à¯ˆ: {state.get('number_of_boxes')}\n"
+            f"à®®à¯Šà®¤à¯à®¤ à®Žà®Ÿà¯ˆ: {state.get('weight_kg')} kg\n"
+            f"à®•à®Ÿà¯à®Ÿà®£ à®®à¯à®±à¯ˆ: {state.get('payment_mode')}\n\n"
+            f"à®®à®¤à®¿à®ªà¯à®ªà®¿à®Ÿà®ªà¯à®ªà®Ÿà¯à®Ÿ à®•à®ªà¯à®ªà®²à¯ à®•à®Ÿà¯à®Ÿà®£à®®à¯: {price_text}\n"
+            f"à®®à®¤à®¿à®ªà¯à®ªà®¿à®Ÿà®ªà¯à®ªà®Ÿà¯à®Ÿ à®ªà¯‹à®•à¯à®•à¯à®µà®°à®¤à¯à®¤à¯ à®¨à®¾à®Ÿà¯à®•à®³à¯: {quote.transit_days}\n\n"
+            "à®‡à®¨à¯à®¤à®•à¯ à®•à®Ÿà¯à®Ÿà®£à®®à¯ Demo Pricing Formula à®…à®Ÿà®¿à®ªà¯à®ªà®Ÿà¯ˆà®¯à®¿à®²à¯ "
+            "à®•à®£à®•à¯à®•à®¿à®Ÿà®ªà¯à®ªà®Ÿà¯à®Ÿà¯à®³à¯à®³à®¤à¯. à®‡à®¤à¯ à®¨à¯‡à®°à®Ÿà®¿ Carrier Quote à®…à®²à¯à®²; "
+            "Database-à®²à¯ à®šà¯‡à®®à®¿à®•à¯à®•à®ªà¯à®ªà®Ÿà¯à®Ÿ Freight Rate-à®®à¯ à®…à®²à¯à®².\n\n"
             "----------------------------------------\n"
             "SMARTLOGIX - CUSTOMER CARE\n"
-            "கூடுதல் உதவிக்கு எங்கள் Customer Care குழுவைத் தொடர்பு கொள்ளுங்கள்.\n\n"
+            "à®•à¯‚à®Ÿà¯à®¤à®²à¯ à®‰à®¤à®µà®¿à®•à¯à®•à¯ à®Žà®™à¯à®•à®³à¯ Customer Care à®•à¯à®´à¯à®µà¯ˆà®¤à¯ à®¤à¯Šà®Ÿà®°à¯à®ªà¯ à®•à¯Šà®³à¯à®³à¯à®™à¯à®•à®³à¯.\n\n"
             "Customer Care Name: SMARTLOGIX Customer Support Team\n"
             "Mobile Number 1: 8124011118\n"
             "Mobile Number 2: 8685180378\n"
@@ -3835,7 +4134,7 @@ def customer_chat(
     # Hindi quote result.
     elif language == "hi":
         final_reply = (
-            "आपका simulated shipping estimate तैयार है!\n\n"
+            "à¤†à¤ªà¤•à¤¾ simulated shipping estimate à¤¤à¥ˆà¤¯à¤¾à¤° à¤¹à¥ˆ!\n\n"
             "Quote Type: Demo Estimate\n"
             f"Origin: {state.get('origin')}\n"
             f"Destination: {state.get('destination')}\n"
@@ -3848,11 +4147,11 @@ def customer_chat(
             f"Payment Mode: {state.get('payment_mode')}\n\n"
             f"Estimated Freight Price: {price_text}\n"
             f"Estimated Transit: {quote.transit_days} days\n\n"
-            "यह कीमत SMARTLOGIX के demo pricing formula से गणना की गई है। "
-            "यह live carrier quote नहीं है और database में saved freight rate भी नहीं है।\n\n"
+            "à¤¯à¤¹ à¤•à¥€à¤®à¤¤ SMARTLOGIX à¤•à¥‡ demo pricing formula à¤¸à¥‡ à¤—à¤£à¤¨à¤¾ à¤•à¥€ à¤—à¤ˆ à¤¹à¥ˆà¥¤ "
+            "à¤¯à¤¹ live carrier quote à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆ à¤”à¤° database à¤®à¥‡à¤‚ saved freight rate à¤­à¥€ à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆà¥¤\n\n"
             "----------------------------------------\n"
             "SMARTLOGIX - CUSTOMER CARE\n"
-            "अधिक सहायता के लिए हमारी Customer Care टीम से संपर्क करें।\n\n"
+            "à¤…à¤§à¤¿à¤• à¤¸à¤¹à¤¾à¤¯à¤¤à¤¾ à¤•à¥‡ à¤²à¤¿à¤ à¤¹à¤®à¤¾à¤°à¥€ Customer Care à¤Ÿà¥€à¤® à¤¸à¥‡ à¤¸à¤‚à¤ªà¤°à¥à¤• à¤•à¤°à¥‡à¤‚à¥¤\n\n"
             "Customer Care Name: SMARTLOGIX Customer Support Team\n"
             "Mobile Number 1: 8124011118\n"
             "Mobile Number 2: 8685180378\n"
