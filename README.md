@@ -18,7 +18,7 @@ The platform combines role-based authentication, shipment management, operationa
 - Finance management
 - E-Way Bill management
 - Proof of Delivery (POD)
-- Rule-based AI logistics assistant
+- AI-powered logistics assistant
 - Role-based authentication and access control
 
 ## Technology Stack
@@ -220,38 +220,12 @@ SmartLogix-AI-/
 |   |-- package.json
 |   |-- vite.config.js
 |
-|-- tests/
-|   |-- crm_ai_test.py
-|   |-- operations_ai_test.py
-|
 |-- .env.example
 |-- .gitignore
 |-- README.md
 ```
 
-## Testing
-
-SMARTLOGIX AI includes test scripts for validating AI assistant responses.
-
-### CRM AI Testing
-
-Run from the project root:
-
-```powershell
-python tests/crm_ai_test.py
-```
-
-### Operations AI Testing
-
-Run from the project root:
-
-```powershell
-python tests/operations_ai_test.py
-```
-
-The test scripts connect to the backend and check the AI assistant's responses to predefined questions.
-
-Use valid test account credentials when prompted.
+## Development Validation
 
 ### Backend Syntax Validation
 
