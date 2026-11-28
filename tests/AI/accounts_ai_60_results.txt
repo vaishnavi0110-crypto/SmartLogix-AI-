@@ -1,0 +1,256 @@
+[01] EN | HTTP 200
+Q: How many invoices are there?
+A: Total invoices: 6.
+
+[02] EN | HTTP 200
+Q: What is the total number of invoices?
+A: Total invoices: 6.
+
+[03] EN | HTTP 200
+Q: Tell me the invoice count.
+A: Total invoices: 6.
+
+[04] EN | HTTP 200
+Q: How many invoices do we have in total?
+A: Total invoices: 6.
+
+[05] EN | HTTP 200
+Q: What is the total invoice amount?
+A: Total invoice amount: ₹92,025.00.
+
+[06] EN | HTTP 200
+Q: Show me the total amount of all invoices.
+A: I can answer authorized questions using the SMARTLOGIX database. Ask about shipments, bookings, customers, routes, shipping rates, staff, E-Way Bills, revenue, invoices, payments and operations.
+
+[07] EN | HTTP 200
+Q: What is the total billed amount?
+A: Total invoice amount: ₹92,025.00.
+
+[08] EN | HTTP 200
+Q: Tell me the total invoice value.
+A: Total invoices: 6.
+
+[09] EN | HTTP 200
+Q: How much payment amount has been received?
+A: I can answer authorized questions using the SMARTLOGIX database. Ask about shipments, bookings, customers, routes, shipping rates, staff, E-Way Bills, revenue, invoices, payments and operations.
+
+[10] EN | HTTP 200
+Q: What is the total payment amount received?
+A: Total payment amount received: ₹90,200.00.
+
+[11] EN | HTTP 200
+Q: How much money have we collected?
+A: I can answer authorized questions using the SMARTLOGIX database. Ask about shipments, bookings, customers, routes, shipping rates, staff, E-Way Bills, revenue, invoices, payments and operations.
+
+[12] EN | HTTP 200
+Q: Show the total received payment amount.
+A: I can answer authorized questions using the SMARTLOGIX database. Ask about shipments, bookings, customers, routes, shipping rates, staff, E-Way Bills, revenue, invoices, payments and operations.
+
+[13] EN | HTTP 200
+Q: What is the outstanding amount?
+A: Outstanding amount: ₹1,825.00.
+
+[14] EN | HTTP 200
+Q: How much amount is outstanding?
+A: I can answer authorized questions using the SMARTLOGIX database. Ask about shipments, bookings, customers, routes, shipping rates, staff, E-Way Bills, revenue, invoices, payments and operations.
+
+[15] EN | HTTP 200
+Q: Tell me the total pending amount.
+A: Outstanding amount: ₹1,825.00.
+
+[16] EN | HTTP 200
+Q: Show the outstanding payment amount.
+A: Outstanding amount: ₹1,825.00.
+
+[17] EN | HTTP 200
+Q: How many invoices are fully paid?
+A: Fully paid invoices: 5.
+
+[18] EN | HTTP 200
+Q: Give me the count of fully paid invoices.
+A: Fully paid invoices: 5.
+
+[19] EN | HTTP 200
+Q: How many invoices are partially paid?
+A: Partially paid invoices: 1.
+
+[20] EN | HTTP 200
+Q: Give me the accounts summary.
+A: Invoice Summary:
+Total invoices: 6
+Paid: 5
+Partially paid: 1
+Pending: 0
+Overdue: 0
+Total invoiced: ₹92,025.00
+Amount received: ₹90,200.00
+Outstanding: ₹1,825.00
+
+[21] TAN | HTTP 200
+Q: Total invoices ethana irukku?
+A: Total invoices: 6.
+
+[22] TAN | HTTP 200
+Q: Invoice count sollu.
+A: Total invoices: 6.
+
+[23] TAN | HTTP 200
+Q: Mothama ethana invoices irukku?
+A: Total invoices: 6.
+
+[24] TAN | HTTP 200
+Q: Evlo invoices create pannirukkom?
+A: SMARTLOGIX database-la irukkura authorized questions-ku answer solla mudiyum. Shipments, bookings, customers, rates, invoices matrum payments pathi kelunga.
+
+[25] TAN | HTTP 200
+Q: Total invoice amount evlo?
+A: Total invoice amount: ₹92,025.00.
+
+[26] TAN | HTTP 200
+Q: Ella invoice amount total evlo sollu.
+A: SMARTLOGIX database-la irukkura authorized questions-ku answer solla mudiyum. Shipments, bookings, customers, rates, invoices matrum payments pathi kelunga.
+
+[27] TAN | HTTP 200
+Q: Total billed amount enna?
+A: Total invoice amount: ₹92,025.00.
+
+[28] TAN | HTTP 200
+Q: Invoice total value sollu.
+A: SMARTLOGIX database-la irukkura authorized questions-ku answer solla mudiyum. Shipments, bookings, customers, rates, invoices matrum payments pathi kelunga.
+
+[29] TAN | HTTP 200
+Q: Total payment amount received evlo?
+A: Receive panna total payment amount: ₹90,200.00.
+
+[30] TAN | HTTP 200
+Q: Evlo payment receive aagirukku?
+A: SMARTLOGIX database-la irukkura authorized questions-ku answer solla mudiyum. Shipments, bookings, customers, rates, invoices matrum payments pathi kelunga.
+
+[31] TAN | HTTP 200
+Q: Collected amount total evlo?
+A: SMARTLOGIX database-la irukkura authorized questions-ku answer solla mudiyum. Shipments, bookings, customers, rates, invoices matrum payments pathi kelunga.
+
+[32] TAN | HTTP 200
+Q: Received payment amount sollu.
+A: SMARTLOGIX database-la irukkura authorized questions-ku answer solla mudiyum. Shipments, bookings, customers, rates, invoices matrum payments pathi kelunga.
+
+[33] TAN | HTTP 200
+Q: Outstanding amount evlo?
+A: Innum collect panna vendiya amount: ₹1,825.00.
+
+[34] TAN | HTTP 200
+Q: Pending amount total evlo?
+A: Innum collect panna vendiya amount: ₹1,825.00.
+
+[35] TAN | HTTP 200
+Q: Innum evlo amount pending la irukku?
+A: Innum collect panna vendiya amount: ₹1,825.00.
+
+[36] TAN | HTTP 200
+Q: Outstanding payment amount sollu.
+A: SMARTLOGIX database-la irukkura authorized questions-ku answer solla mudiyum. Shipments, bookings, customers, rates, invoices matrum payments pathi kelunga.
+
+[37] TAN | HTTP 200
+Q: Fully paid invoices ethana?
+A: Fully paid invoices: 5.
+
+[38] TAN | HTTP 200
+Q: Full ah paid aana invoices count sollu.
+A: SMARTLOGIX database-la irukkura authorized questions-ku answer solla mudiyum. Shipments, bookings, customers, rates, invoices matrum payments pathi kelunga.
+
+[39] TAN | HTTP 200
+Q: Partially paid invoices ethana?
+A: Partially paid invoices: 1.
+
+[40] TAN | HTTP 200
+Q: Accounts summary sollu.
+A: Accounts summary:
+Total invoices: 6
+Paid: 5
+Partially paid: 1
+Pending: 0
+Overdue: 0
+Total invoice amount: ₹92,025.00
+Receive panna amount: ₹90,200.00
+Innum collect panna vendiya amount: ₹1,825.00
+
+[41] TA | HTTP 200
+Q: மொத்த இன்வாய்ஸ்கள் எத்தனை உள்ளன?
+A: மொத்த இன்வாய்ஸ்கள்: 6.
+
+[42] TA | HTTP 200
+Q: இன்வாய்ஸ் எண்ணிக்கையை சொல்லுங்கள்.
+A: SMARTLOGIX தரவுத்தளத்தில் அனுமதிக்கப்பட்ட தகவல்களுக்கு பதில் அளிக்க முடியும். ஷிப்ப்மெண்ட், புக்கிங், வாடிக்கையாளர்கள், விகிதங்கள், இன்வாய்ஸ் மற்றும் கட்டணங்கள் பற்றி கேளுங்கள்.
+
+[43] TA | HTTP 200
+Q: மொத்தமாக எத்தனை இன்வாய்ஸ்கள் உள்ளன?
+A: SMARTLOGIX தரவுத்தளத்தில் அனுமதிக்கப்பட்ட தகவல்களுக்கு பதில் அளிக்க முடியும். ஷிப்ப்மெண்ட், புக்கிங், வாடிக்கையாளர்கள், விகிதங்கள், இன்வாய்ஸ் மற்றும் கட்டணங்கள் பற்றி கேளுங்கள்.
+
+[44] TA | HTTP 200
+Q: எத்தனை இன்வாய்ஸ்கள் உருவாக்கப்பட்டுள்ளன?
+A: SMARTLOGIX தரவுத்தளத்தில் அனுமதிக்கப்பட்ட தகவல்களுக்கு பதில் அளிக்க முடியும். ஷிப்ப்மெண்ட், புக்கிங், வாடிக்கையாளர்கள், விகிதங்கள், இன்வாய்ஸ் மற்றும் கட்டணங்கள் பற்றி கேளுங்கள்.
+
+[45] TA | HTTP 200
+Q: மொத்த இன்வாய்ஸ் தொகை எவ்வளவு?
+A: மொத்த இன்வாய்ஸ் தொகை: ₹92,025.00.
+
+[46] TA | HTTP 200
+Q: அனைத்து இன்வாய்ஸ்களின் மொத்த தொகை என்ன?
+A: SMARTLOGIX தரவுத்தளத்தில் அனுமதிக்கப்பட்ட தகவல்களுக்கு பதில் அளிக்க முடியும். ஷிப்ப்மெண்ட், புக்கிங், வாடிக்கையாளர்கள், விகிதங்கள், இன்வாய்ஸ் மற்றும் கட்டணங்கள் பற்றி கேளுங்கள்.
+
+[47] TA | HTTP 200
+Q: மொத்த பில் தொகை எவ்வளவு?
+A: SMARTLOGIX தரவுத்தளத்தில் அனுமதிக்கப்பட்ட தகவல்களுக்கு பதில் அளிக்க முடியும். ஷிப்ப்மெண்ட், புக்கிங், வாடிக்கையாளர்கள், விகிதங்கள், இன்வாய்ஸ் மற்றும் கட்டணங்கள் பற்றி கேளுங்கள்.
+
+[48] TA | HTTP 200
+Q: இன்வாய்ஸ்களின் மொத்த மதிப்பை கூறுங்கள்.
+A: SMARTLOGIX தரவுத்தளத்தில் அனுமதிக்கப்பட்ட தகவல்களுக்கு பதில் அளிக்க முடியும். ஷிப்ப்மெண்ட், புக்கிங், வாடிக்கையாளர்கள், விகிதங்கள், இன்வாய்ஸ் மற்றும் கட்டணங்கள் பற்றி கேளுங்கள்.
+
+[49] TA | HTTP 200
+Q: மொத்தமாக எவ்வளவு பணம் பெறப்பட்டுள்ளது?
+A: பெறப்பட்ட மொத்த கட்டணத் தொகை: ₹90,200.00.
+
+[50] TA | HTTP 200
+Q: பெறப்பட்ட மொத்த கட்டணத் தொகை எவ்வளவு?
+A: SMARTLOGIX தரவுத்தளத்தில் அனுமதிக்கப்பட்ட தகவல்களுக்கு பதில் அளிக்க முடியும். ஷிப்ப்மெண்ட், புக்கிங், வாடிக்கையாளர்கள், விகிதங்கள், இன்வாய்ஸ் மற்றும் கட்டணங்கள் பற்றி கேளுங்கள்.
+
+[51] TA | HTTP 200
+Q: வசூலிக்கப்பட்ட தொகை எவ்வளவு?
+A: SMARTLOGIX தரவுத்தளத்தில் அனுமதிக்கப்பட்ட தகவல்களுக்கு பதில் அளிக்க முடியும். ஷிப்ப்மெண்ட், புக்கிங், வாடிக்கையாளர்கள், விகிதங்கள், இன்வாய்ஸ் மற்றும் கட்டணங்கள் பற்றி கேளுங்கள்.
+
+[52] TA | HTTP 200
+Q: மொத்த பெறப்பட்ட பணத்தை காட்டுங்கள்.
+A: SMARTLOGIX தரவுத்தளத்தில் அனுமதிக்கப்பட்ட தகவல்களுக்கு பதில் அளிக்க முடியும். ஷிப்ப்மெண்ட், புக்கிங், வாடிக்கையாளர்கள், விகிதங்கள், இன்வாய்ஸ் மற்றும் கட்டணங்கள் பற்றி கேளுங்கள்.
+
+[53] TA | HTTP 200
+Q: நிலுவைத் தொகை எவ்வளவு?
+A: SMARTLOGIX தரவுத்தளத்தில் அனுமதிக்கப்பட்ட தகவல்களுக்கு பதில் அளிக்க முடியும். ஷிப்ப்மெண்ட், புக்கிங், வாடிக்கையாளர்கள், விகிதங்கள், இன்வாய்ஸ் மற்றும் கட்டணங்கள் பற்றி கேளுங்கள்.
+
+[54] TA | HTTP 200
+Q: செலுத்தப்படாத தொகை எவ்வளவு உள்ளது?
+A: SMARTLOGIX தரவுத்தளத்தில் அனுமதிக்கப்பட்ட தகவல்களுக்கு பதில் அளிக்க முடியும். ஷிப்ப்மெண்ட், புக்கிங், வாடிக்கையாளர்கள், விகிதங்கள், இன்வாய்ஸ் மற்றும் கட்டணங்கள் பற்றி கேளுங்கள்.
+
+[55] TA | HTTP 200
+Q: இன்னும் எவ்வளவு தொகை நிலுவையில் உள்ளது?
+A: SMARTLOGIX தரவுத்தளத்தில் அனுமதிக்கப்பட்ட தகவல்களுக்கு பதில் அளிக்க முடியும். ஷிப்ப்மெண்ட், புக்கிங், வாடிக்கையாளர்கள், விகிதங்கள், இன்வாய்ஸ் மற்றும் கட்டணங்கள் பற்றி கேளுங்கள்.
+
+[56] TA | HTTP 200
+Q: மொத்த நிலுவை கட்டணத்தை கூறுங்கள்.
+A: SMARTLOGIX தரவுத்தளத்தில் அனுமதிக்கப்பட்ட தகவல்களுக்கு பதில் அளிக்க முடியும். ஷிப்ப்மெண்ட், புக்கிங், வாடிக்கையாளர்கள், விகிதங்கள், இன்வாய்ஸ் மற்றும் கட்டணங்கள் பற்றி கேளுங்கள்.
+
+[57] TA | HTTP 200
+Q: முழுமையாக செலுத்தப்பட்ட இன்வாய்ஸ்கள் எத்தனை?
+A: முழுமையாக செலுத்தப்பட்ட இன்வாய்ஸ்கள்: 5.
+
+[58] TA | HTTP 200
+Q: முழு பணமும் செலுத்திய இன்வாய்ஸ்களின் எண்ணிக்கை என்ன?
+A: SMARTLOGIX தரவுத்தளத்தில் அனுமதிக்கப்பட்ட தகவல்களுக்கு பதில் அளிக்க முடியும். ஷிப்ப்மெண்ட், புக்கிங், வாடிக்கையாளர்கள், விகிதங்கள், இன்வாய்ஸ் மற்றும் கட்டணங்கள் பற்றி கேளுங்கள்.
+
+[59] TA | HTTP 200
+Q: பகுதியளவு செலுத்தப்பட்ட இன்வாய்ஸ்கள் எத்தனை?
+A: பகுதியளவு செலுத்தப்பட்ட இன்வாய்ஸ்கள்: 1.
+
+[60] TA | HTTP 200
+Q: கணக்குகள் சுருக்கத்தை சொல்லுங்கள்.
+A: SMARTLOGIX தரவுத்தளத்தில் அனுமதிக்கப்பட்ட தகவல்களுக்கு பதில் அளிக்க முடியும். ஷிப்ப்மெண்ட், புக்கிங், வாடிக்கையாளர்கள், விகிதங்கள், இன்வாய்ஸ் மற்றும் கட்டணங்கள் பற்றி கேளுங்கள்.
+

@@ -1,0 +1,46 @@
+﻿Question No,Question,Status,Answer
+1,How many invoices are there in total?,RECEIVED,Total invoices in database: 6.
+2,What is the total invoice amount?,RECEIVED,"Total invoice amount: â‚¹92,025.00."
+3,How many invoices are paid?,RECEIVED,Paid invoices: 5.
+4,How many invoices are unpaid?,RECEIVED,Unpaid invoices: 0.
+5,How many invoices are pending?,RECEIVED,Pending invoices: 0.
+6,How many partially paid invoices are there?,RECEIVED,Partially paid invoices: 1.
+7,What is the total outstanding amount?,RECEIVED,"Outstanding Payment Details:
+Total outstanding invoice amount: â‚¹1,825.00
+
+1. ABC Logistics | Invoice: SLX-INV-20261127-24C56E | Status: Partially Paid | Outstanding: â‚¹1,825.00"
+8,What is the total amount received from customers?,RECEIVED,"Total payment amount received against invoices: â‚¹90,200.00."
+9,Show me the invoice status summary.,RECEIVED,"Invoice Summary:
+Total invoices: 6
+Paid: 5
+Partially paid: 1
+Pending: 0
+Overdue: 0
+Total invoiced: â‚¹92,025.00
+Amount received: â‚¹90,200.00
+Outstanding: â‚¹1,825.00"
+10,Which invoices are overdue?,RECEIVED,Overdue invoices: 0.
+11,Which customers have pending invoice payments?,RECEIVED,"Customers with pending invoice payments:
+ABC Logistics | SLX-INV-20261127-24C56E | Partially Paid | Outstanding: â‚¹1,825.00"
+12,What is the highest invoice amount?,RECEIVED,"Highest invoice: SLX-INV-20261125-6D0489 | Amount: â‚¹81,200.00"
+13,What is the lowest invoice amount?,RECEIVED,"Lowest invoice: SLX-INV-20261120-F29C20 | Amount: â‚¹1,500.00"
+14,What is the average invoice amount?,RECEIVED,"Average invoice amount: â‚¹15,337.50."
+15,How many payment transactions are recorded?,RECEIVED,Total payment transactions recorded: 9.
+16,Show me the payment status summary.,RECEIVED,"Invoice Summary:
+Total invoices: 6
+Paid: 5
+Partially paid: 1
+Pending: 0
+Overdue: 0
+Total invoiced: â‚¹92,025.00
+Amount received: â‚¹90,200.00
+Outstanding: â‚¹1,825.00"
+17,Which invoices have been fully paid?,RECEIVED,"Fully paid invoices:
+SLX-INV-20261120-F29C20 | â‚¹1,500.00
+SLX-INV-20261122-C9E4D6 | â‚¹2,000.00
+SLX-INV-20261123-8FE8A1 | â‚¹2,000.00
+SLX-INV-20261125-6D0489 | â‚¹81,200.00
+SLX-INV-20261127-DBF217 | â‚¹1,500.00"
+18,How many payments are still pending?,RECEIVED,Pending payment transactions: 0.
+19,How many shipments are currently in transit?,RECEIVED,Accounts access is limited to invoice and payment information.
+20,Give me the total shipment revenue and shipment status summary.,RECEIVED,Accounts access is limited to invoice and payment information.

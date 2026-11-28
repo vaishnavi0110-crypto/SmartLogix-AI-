@@ -170,7 +170,7 @@
       rgba(5,27,51,.35) 48%,
       rgba(5,27,51,.15) 100%
     ),
-    url("/smartlogix-logistics-hero.gif");
+    url("/smartlogix-logistics-hero.png");
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
@@ -206,6 +206,28 @@
 
 .customer-hero-content {
   max-width: 670px;
+}
+
+.customer-hero-content {
+  max-width: 670px;
+}
+
+.customer-hero-content h1 {
+  color: #ffffff;
+  font-size: clamp(48px, 5.5vw, 76px);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -2px;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.55);
+  opacity: 1;
+}
+
+.customer-hero-content h1 span {
+  display: block;
+  color: #ffffff;
+  font-weight: 800;
+  opacity: 1;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.55);
 }
 
 .customer-eyebrow {
@@ -294,6 +316,53 @@
 
 .customer-secondary-btn:hover {
   background: rgba(255,255,255,.1);
+}
+
+/* SMARTLOGIX HERO TEXT */
+
+.customer-hero-content p {
+  color: #eaf2fb;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.8;
+  max-width: 570px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+/* PREMIUM HERO BUTTONS */
+
+.customer-primary-btn,
+.customer-secondary-btn {
+  min-height: 52px;
+  padding: 0 25px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.customer-primary-btn {
+  background: #168653;
+  box-shadow: 0 8px 25px rgba(22, 134, 83, 0.35);
+}
+
+.customer-primary-btn:hover {
+  background: #20a36a;
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(22, 134, 83, 0.4);
+}
+
+.customer-secondary-btn {
+  color: #ffffff;
+  border: 1px solid rgba(255,255,255,0.65);
+  background: rgba(255,255,255,0.10);
+  backdrop-filter: blur(8px);
+}
+
+.customer-secondary-btn:hover {
+  background: rgba(255,255,255,0.2);
+  transform: translateY(-3px);
 }
 
 .customer-trust-points {
@@ -2130,5 +2199,53 @@
     bottom: 12px;
     justify-content: center;
     font-size: 7px;
+  }
+}
+/* SMARTLOGIX AI - SLOW CINEMATIC HERO */
+
+.customer-hero-image {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.customer-hero-image::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: url("/smartlogix-logistics-hero.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transform: scale(1);
+  animation: smartlogixSlowZoom 35s ease-in-out infinite alternate;
+}
+
+@keyframes smartlogixSlowZoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.10);
+  }
+}
+
+.customer-image-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.customer-hero-image-label,
+.customer-floating-stat {
+  position: relative;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .customer-hero-image::before {
+    animation: none;
   }
 }

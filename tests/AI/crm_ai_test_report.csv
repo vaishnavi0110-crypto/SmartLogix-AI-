@@ -1,0 +1,86 @@
+﻿Question_No,Question,HTTP_Status,Test_Status,AI_Answer,Tested_At
+1,How many unique customers are registered in SMARTLOGIX?,200,RECEIVED,Unique customers: 22.,2026-11-28 07:38:06
+2,Show the total number of shipments.,200,RECEIVED,Total shipment bookings: 45.,2026-11-28 07:38:06
+3,How many shipments are currently in transit?,200,RECEIVED,Shipments currently in transit: 16.,2026-11-28 07:38:06
+4,How many shipments have been delivered?,200,RECEIVED,Delivered shipments: 11.,2026-11-28 07:38:06
+5,How many shipments are delayed?,200,RECEIVED,"Actual Delayed Shipments: 0
+No shipments with Delayed status.
+
+Overdue Shipments (past expected date): 4
+1. SLX-20261110-0002 | Customer: Ocean Exports | Expected: 2026-11-23 | Status: Dispatched
+2. SLX-20261108-0003 | Customer: ABC Logistics | Expected: 2026-11-24 | Status: In Transit
+3. SLX-20261104-0005 | Customer: Skyline Imports | Expected: 2026-11-26 | Status: In Transit
+4. SLX-20261118-0031 | Customer: Test Customer Updated | Expected: 2026-11-20 | Status: In Transit",2026-11-28 07:38:06
+6,Show the total shipment revenue.,200,RECEIVED,"You are not authorized to access this information. CRM access is limited to booking, shipment, customer, report and read-only invoice status information.",2026-11-28 07:38:06
+7,Which are the most common shipping routes?,200,RECEIVED,"Routes with Most Shipments:
+1. Chennai â†’ Mumbai â€” 11 shipments
+2. Chennai â†’ Kanchipuram, Tamil Nadu â€” 5 shipments
+3. Chennai â†’ Singapore â€” 3 shipments
+4. Mumbai â†’ Dubai â€” 2 shipments
+5. Shanghai â†’ Los Angeles â€” 2 shipments",2026-11-28 07:38:06
+8,Show the list of customers.,200,RECEIVED,"Customers in shipment records:
+1. ABC Logistics
+2. Apex Electronics
+3. Blue Ocean Ltd
+4. Blue Star Logistics
+5. Everest Imports
+6. Fast Track Logistics
+7. Future Tech
+8. Global Traders
+9. Green World
+10. Metro Distributors
+11. Metro Supplies
+12. Ocean Exports
+13. Prime Retail
+14. Skyline Imports
+15. Skyline Traders
+16. Star Enterprises
+17. Sunrise Enterprises
+18. Test Customer
+19. Test Customer Updated
+20. abclogistic
+21. demo customer
+22. vaishu",2026-11-28 07:38:06
+9,How many bookings were created?,200,RECEIVED,Total shipment bookings: 45.,2026-11-28 07:38:06
+10,Show the latest shipment booking.,200,RECEIVED,"Latest Booking:
+1. SLX-20261127-0043 | Customer: abclogistic | Route: 600001 â†’ Chennai, Tamil Nadu | Booking Date: 2026-11-27 00:00:00 | Status: Booking Confirmed",2026-11-28 07:38:06
+11,Which customer has the highest number of bookings?,200,RECEIVED,"Top Customers by Shipment Count:
+1. ABC Logistics â€” 5 shipments
+2. Test Customer â€” 4 shipments
+3. Blue Star Logistics â€” 4 shipments
+4. Ocean Exports â€” 3 shipments
+5. Skyline Imports â€” 3 shipments",2026-11-28 07:38:06
+12,Show the shipment status summary.,200,RECEIVED,"Shipment Status Summary:
+Booking Confirmed: 12
+Delivered: 11
+Dispatched: 6
+In Transit: 16",2026-11-28 07:38:06
+13,How many customers have repeat bookings?,200,RECEIVED,"Customer Retention Summary:
+Total unique customers: 22
+Repeat customers: 13
+Single-booking customers: 9
+Repeat customer rate: 59.09%",2026-11-28 07:38:06
+14,Show the available shipping services.,200,RECEIVED,"Active Shipping Rate Count by Service Type:
+Air: 902
+
+Note: Counts are based on active shipping rate records.",2026-11-28 07:38:07
+15,What are the details of a customer's shipment?,200,RECEIVED,Please include the customer name. Example: Show customer details for Blue Star Logistics.,2026-11-28 07:38:07
+16,How can a CRM manager follow up with customers?,200,RECEIVED,"CRM CUSTOMER FOLLOW-UP GUIDELINES
+1. Booking confirmation: Contact customers after a booking is created and share the booking ID.
+2. Shipment updates: Send tracking updates when a shipment is dispatched or its status changes.
+3. Delay follow-up: For overdue shipments, inform the customer, explain the latest status, and share the revised ETA when available.
+4. Delivery confirmation: Confirm successful delivery and ask whether the shipment arrived in good condition.
+5. Customer feedback: Record feedback, complaints, and resolution actions in the customer history.
+6. Next-step reminder: Follow up on unresolved shipment queries until they are closed.
+Tip: Record the contact date, communication channel, customer response, and next follow-up date.",2026-11-28 07:38:07
+17,Show the latest customer booking details.,200,RECEIVED,Please include the customer name. Example: Show customer details for Blue Star Logistics.,2026-11-28 07:38:07
+18,How many invoices are generated?,200,RECEIVED,Total invoices in database: 6.,2026-11-28 07:38:07
+19,Which customers have pending payments?,200,RECEIVED,"You are not authorized to access this information. CRM access is limited to booking, shipment, customer, report and read-only invoice status information.",2026-11-28 07:38:07
+20,Give me a CRM performance summary.,200,RECEIVED,"CRM PERFORMANCE SUMMARY
+Total shipments: 45
+Delivered: 11
+In transit: 16
+Pending / booking confirmed: 12
+Delayed: 0
+Unique customers: 22
+Delivery completion rate: 24.44%",2026-11-28 07:38:07

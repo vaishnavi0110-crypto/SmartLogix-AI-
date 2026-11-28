@@ -1,0 +1,160 @@
+﻿Question_No,Question,HTTP_Status,Test_Status,AI_Answer,Tested_At
+1,How many shipments are currently in transit?,200,RECEIVED,Shipments currently in transit: 16.,2026-11-28 10:51:29
+2,Show all delayed shipments with their shipment IDs and customer names.,200,RECEIVED,"Actual Delayed Shipments: 0
+No shipments with Delayed status.
+
+Overdue Shipments (past expected date): 4
+1. SLX-20261110-0002 | Customer: Ocean Exports | Expected: 2026-11-23 | Status: Dispatched
+2. SLX-20261108-0003 | Customer: ABC Logistics | Expected: 2026-11-24 | Status: In Transit
+3. SLX-20261104-0005 | Customer: Skyline Imports | Expected: 2026-11-26 | Status: In Transit
+4. SLX-20261118-0031 | Customer: Test Customer Updated | Expected: 2026-11-20 | Status: In Transit",2026-11-28 10:51:29
+3,Show the shipment status summary.,200,RECEIVED,"Shipment Status Summary:
+Booking Confirmed: 12
+Delivered: 11
+Dispatched: 6
+In Transit: 16",2026-11-28 10:51:29
+4,How many shipments have been delivered?,200,RECEIVED,Delivered shipments: 11.,2026-11-28 10:51:29
+5,How many shipments are currently dispatched?,200,RECEIVED,"Dispatched Shipments: 6
+1. SLX-20261110-0002 | Customer: Ocean Exports | Status: Dispatched
+2. SLX-20261031-0007 | Customer: Green World | Status: Dispatched
+3. SLX-20261021-0012 | Customer: Ocean Exports | Status: Dispatched
+4. SLX-20261011-0017 | Customer: Green World | Status: Dispatched
+5. SLX-20261005-0020 | Customer: Star Enterprises | Status: Dispatched
+6. SLX-20261121-0034 | Customer: Apex Electronics | Status: Dispatched",2026-11-28 10:51:29
+6,Show all overdue shipments with expected delivery dates.,200,RECEIVED,"Actual Delayed Shipments: 0
+No shipments with Delayed status.
+
+Overdue Shipments (past expected date): 4
+1. SLX-20261110-0002 | Customer: Ocean Exports | Expected: 2026-11-23 | Status: Dispatched
+2. SLX-20261108-0003 | Customer: ABC Logistics | Expected: 2026-11-24 | Status: In Transit
+3. SLX-20261104-0005 | Customer: Skyline Imports | Expected: 2026-11-26 | Status: In Transit
+4. SLX-20261118-0031 | Customer: Test Customer Updated | Expected: 2026-11-20 | Status: In Transit",2026-11-28 10:51:29
+7,Show the latest shipment booking.,200,RECEIVED,"Latest Booking:
+1. SLX-20261127-0043 | Customer: abclogistic | Route: 600001 → Chennai, Tamil Nadu | Booking Date: 2026-11-27 00:00:00 | Status: Booking Confirmed",2026-11-28 10:51:30
+8,Which are the most common shipping routes?,200,RECEIVED,"Routes with Most Shipments:
+1. Chennai → Mumbai - 11 shipments
+2. Chennai → Kanchipuram, Tamil Nadu - 5 shipments
+3. Chennai → Singapore - 3 shipments
+4. Mumbai → Dubai - 2 shipments
+5. Shanghai → Los Angeles - 2 shipments",2026-11-28 10:51:30
+9,How many total shipment bookings are there?,200,RECEIVED,Total shipment bookings: 45.,2026-11-28 10:51:30
+10,Show the shipment details for SLX-20261110-0002.,200,RECEIVED,"Shipment Details:
+Order ID: SLX-20261110-0002
+Customer: Ocean Exports
+Customer Email: customer2@example.com
+Origin: Mumbai
+Destination: Dubai
+Container: 20FT
+Shipping Type: LCL
+Freight Price: ₹1,375.50
+Status: Dispatched
+Expected Delivery: 2026-11-23
+E-Way Bill Required: No
+E-Way Bill Status: Not Required
+E-Way Bill Number: Not generated",2026-11-28 10:51:30
+11,Which shipments are awaiting delivery?,200,RECEIVED,"Shipments Awaiting Delivery: 22
+1. SLX-20261110-0002 | Customer: Ocean Exports | Expected: 2026-11-23 | Status: Dispatched
+2. SLX-20261108-0003 | Customer: ABC Logistics | Expected: 2026-11-24 | Status: In Transit
+3. SLX-20261104-0005 | Customer: Skyline Imports | Expected: 2026-11-26 | Status: In Transit
+4. SLX-20261031-0007 | Customer: Green World | Expected: 2026-11-28 | Status: Dispatched
+5. SLX-20261029-0008 | Customer: Metro Supplies | Expected: 2026-11-29 | Status: In Transit
+6. SLX-20261025-0010 | Customer: Star Enterprises | Expected: 2026-12-01 | Status: In Transit
+7. SLX-20261021-0012 | Customer: Ocean Exports | Expected: 2026-12-03 | Status: Dispatched
+8. SLX-20261019-0013 | Customer: ABC Logistics | Expected: 2026-12-04 | Status: In Transit
+9. SLX-20261015-0015 | Customer: Skyline Imports | Expected: 2026-12-06 | Status: In Transit
+10. SLX-20261011-0017 | Customer: Green World | Expected: 2026-12-08 | Status: Dispatched
+11. SLX-20261009-0018 | Customer: Metro Supplies | Expected: 2026-12-09 | Status: In Transit
+12. SLX-20261007-0019 | Customer: Blue Ocean Ltd | Expected: 2026-12-10 | Status: In Transit
+13. SLX-20261005-0020 | Customer: Star Enterprises | Expected: 2026-12-11 | Status: Dispatched
+14. SLX-20261117-0025 | Customer: Blue Star Logistics | Expected: To be confirmed | Status: In Transit
+15. SLX-20261117-0028 | Customer: Metro Distributors | Expected: To be confirmed | Status: In Transit
+16. SLX-20261118-0031 | Customer: Test Customer Updated | Expected: 2026-11-20 | Status: In Transit
+17. SLX-20261121-0034 | Customer: Apex Electronics | Expected: To be confirmed | Status: Dispatched
+18. SLX-20261122-0036 | Customer: Blue Star Logistics | Expected: To be confirmed | Status: In Transit
+19. SLX-20261122-0037 | Customer: Apex Electronics | Expected: To be confirmed | Status: In Transit
+20. SLX-20261123-0038 | Customer: Blue Star Logistics | Expected: To be confirmed | Status: In Transit
+21. SLX-20261124-0039 | Customer: Test Customer | Expected: To be confirmed | Status: In Transit
+22. SLX-20261127-0045 | Customer: Skyline Imports | Expected: 30-11-2026 | Status: In Transit",2026-11-28 10:51:30
+12,Show all shipments with Booking Confirmed status.,200,RECEIVED,"Booking Confirmed Shipments: 12
+1. SLX-20261102-0006 | Customer: Future Tech | Status: Booking Confirmed
+2. SLX-20261023-0011 | Customer: Global Traders | Status: Booking Confirmed
+3. SLX-20261013-0016 | Customer: Future Tech | Status: Booking Confirmed
+4. SLX-20261112-0021 | Customer: vaishu | Status: Booking Confirmed
+5. SLX-20261112-0023 | Customer: Test Customer | Status: Booking Confirmed
+6. SLX-20261117-0024 | Customer: ABC Logistics | Status: Booking Confirmed
+7. SLX-20261117-0027 | Customer: Sunrise Enterprises | Status: Booking Confirmed
+8. SLX-20261117-0029 | Customer: Blue Star Logistics | Status: Booking Confirmed
+9. SLX-20261124-0040 | Customer: Skyline Traders | Status: Booking Confirmed
+10. SLX-20261125-0041 | Customer: Test Customer | Status: Booking Confirmed
+11. SLX-20261126-0042 | Customer: ABC Logistics | Status: Booking Confirmed
+12. SLX-20261127-0043 | Customer: abclogistic | Status: Booking Confirmed",2026-11-28 10:51:30
+13,Show all shipments currently in transit with their IDs.,200,RECEIVED,"Shipments Currently In Transit: 16
+1. SLX-20261108-0003 | Customer: ABC Logistics | Status: In Transit
+2. SLX-20261104-0005 | Customer: Skyline Imports | Status: In Transit
+3. SLX-20261029-0008 | Customer: Metro Supplies | Status: In Transit
+4. SLX-20261025-0010 | Customer: Star Enterprises | Status: In Transit
+5. SLX-20261019-0013 | Customer: ABC Logistics | Status: In Transit
+6. SLX-20261015-0015 | Customer: Skyline Imports | Status: In Transit
+7. SLX-20261009-0018 | Customer: Metro Supplies | Status: In Transit
+8. SLX-20261007-0019 | Customer: Blue Ocean Ltd | Status: In Transit
+9. SLX-20261117-0025 | Customer: Blue Star Logistics | Status: In Transit
+10. SLX-20261117-0028 | Customer: Metro Distributors | Status: In Transit
+11. SLX-20261118-0031 | Customer: Test Customer Updated | Status: In Transit
+12. SLX-20261122-0036 | Customer: Blue Star Logistics | Status: In Transit
+13. SLX-20261122-0037 | Customer: Apex Electronics | Status: In Transit
+14. SLX-20261123-0038 | Customer: Blue Star Logistics | Status: In Transit
+15. SLX-20261124-0039 | Customer: Test Customer | Status: In Transit
+16. SLX-20261127-0045 | Customer: Skyline Imports | Status: In Transit",2026-11-28 10:51:30
+14,Which shipments have been delayed?,200,RECEIVED,"Actual Delayed Shipments: 0
+No shipments with Delayed status.
+
+Overdue Shipments (past expected date): 4
+1. SLX-20261110-0002 | Customer: Ocean Exports | Expected: 2026-11-23 | Status: Dispatched
+2. SLX-20261108-0003 | Customer: ABC Logistics | Expected: 2026-11-24 | Status: In Transit
+3. SLX-20261104-0005 | Customer: Skyline Imports | Expected: 2026-11-26 | Status: In Transit
+4. SLX-20261118-0031 | Customer: Test Customer Updated | Expected: 2026-11-20 | Status: In Transit",2026-11-28 10:51:30
+15,Show the available shipping services.,200,RECEIVED,"Active Shipping Rate Count by Service Type:
+Air: 902
+
+Note: Counts are based on active shipping rate records.",2026-11-28 10:51:30
+16,What is the total number of unique customers?,200,RECEIVED,Unique customers: 22.,2026-11-28 10:51:30
+17,Show the latest shipment status updates.,200,RECEIVED,"Latest Shipment Status Updates:
+1. SLX-20261127-0045 | Status: In Transit
+2. SLX-20261127-0044 | Status: Delivered
+3. SLX-20261127-0043 | Status: Booking Confirmed
+4. SLX-20261126-0042 | Status: Booking Confirmed
+5. SLX-20261126-0033 | Status: Delivered
+6. SLX-20261125-0041 | Status: Booking Confirmed
+7. SLX-20261124-0040 | Status: Booking Confirmed
+8. SLX-20261124-0039 | Status: In Transit
+9. SLX-20261123-0038 | Status: In Transit
+10. SLX-20261122-0037 | Status: In Transit",2026-11-28 10:51:30
+18,Give me an operational performance summary.,200,RECEIVED,"GLOBAL SHIPPING OPERATIONAL SUMMARY
+Total shipments: 45
+Delivered: 11
+In transit: 16
+Pending / booking confirmed: 12
+Delayed: 0
+Delivery completion rate: 24.44%
+Unique customers: 22
+Active shipping rates: 902
+Generated E-Way Bills: 11
+Incomplete documentation records: 42",2026-11-28 10:51:30
+19,Which routes have the highest shipment volume?,200,RECEIVED,"Routes with Most Shipments:
+1. Chennai → Mumbai - 11 shipments
+2. Chennai → Kanchipuram, Tamil Nadu - 5 shipments
+3. Chennai → Singapore - 3 shipments
+4. Mumbai → Dubai - 2 shipments
+5. Shanghai → Los Angeles - 2 shipments",2026-11-28 10:51:30
+20,What actions should an operations manager take for overdue shipments?,200,RECEIVED,"Recommended actions for overdue shipments:
+
+1. Check the latest shipment tracking update.
+2. Contact the carrier or transport team immediately.
+3. Confirm the reason for the delivery delay.
+4. Contact the customer and explain the delay.
+5. Provide a revised expected delivery date.
+6. Escalate critical or repeatedly delayed shipments.
+7. Record the reason and action taken in the system.
+8. Monitor the shipment until successful delivery.
+
+Important: An overdue shipment is not automatically a shipment with Delayed status. Check its actual status and expected delivery date separately.",2026-11-28 10:51:30
